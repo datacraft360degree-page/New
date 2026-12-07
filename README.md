@@ -2035,7 +2035,46 @@ function checkBirthdayTrigger() {
     function getBrowserName(){const ua=navigator.userAgent||'';if(/Edg\//.test(ua))return 'Microsoft Edge';if(/OPR\//.test(ua))return 'Opera';if(/CriOS\//.test(ua))return 'Chrome (iOS)';if(/Chrome\//.test(ua))return 'Google Chrome';if(/FxiOS|Firefox\//.test(ua))return 'Firefox';if(/Safari\//.test(ua))return 'Safari';return 'Unknown browser';}
     function getBrowserVersion(){const ua=navigator.userAgent||'';const match=ua.match(/(?:Edg|OPR|CriOS|Chrome|Firefox|Version)\/([0-9.]+)/);return match?match[1]:'Unknown';}
     function getDeviceType(){const ua=navigator.userAgent||'';if(/iPad|Tablet/i.test(ua))return 'Tablet';if(/Mobile|Android|iPhone|iPod/i.test(ua))return 'Mobile';return 'Desktop';}
-    async function getPortalDeviceMetadata(){let model='Not exposed by browser',platform=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'Unknown';try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){const hints=await navigator.userAgentData.getHighEntropyValues(['model','platform','platformVersion']);model=hints.model||model;platform=hints.platform||platform;}}catch(e){}const meta={deviceId:getPortalDeviceId(),browserName:getBrowserName(),browserVersion:getBrowserVersion(),deviceType:getDeviceType(),deviceModel:model,platform:platform,userAgent:(navigator.userAgent||'').slice(0,240),lastUpdatedAt:new Date().toISOString()};try{const previous=JSON.parse(localStorage.getItem(DEVICE_META_KEY)||'{}');meta.firstCreatedAt=previous.firstCreatedAt||meta.lastUpdatedAt;localStorage.setItem(DEVICE_META_KEY,JSON.stringify(meta));}catch(e){}return meta;}
+    async function getPortalLocationMetadata(){
+      const unavailable={district:'Location unavailable',latitude:'Unavailable',longitude:'Unavailable',source:'unavailable'};
+      if(!navigator.geolocation)return unavailable;
+      try{
+        const coords=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(
+          position=>resolve(position.coords),
+          error=>reject(error),
+          {enableHighAccuracy:true,timeout:8000,maximumAge:60000}
+        ));
+        const latitude=Number(coords.latitude.toFixed(6)),longitude=Number(coords.longitude.toFixed(6));
+        let district='District unavailable';
+        try{
+          const response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude)+'&zoom=10&addressdetails=1',{method:'GET',headers:{'Accept':'application/json'}});
+          if(response.ok){
+            const data=await response.json(),a=data.address||{};
+            district=a.state_district||a.county||a.city_district||a.city||a.town||a.suburb||a.village||district;
+          }
+        }catch(e){console.warn('District lookup unavailable',e);}
+        return {district,latitude,longitude,source:'device-geolocation'};
+      }catch(e){return unavailable;}
+    }
+    async function getPortalDeviceMetadata(){
+      let model='Not exposed by browser',platform=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'Unknown';
+      try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){const hints=await navigator.userAgentData.getHighEntropyValues(['model','platform','platformVersion']);model=hints.model||model;platform=hints.platform||platform;}}catch(e){}
+      const locationMeta=await getPortalLocationMetadata();
+      const now=new Date();
+      const meta={deviceId:getPortalDeviceId(),browserName:getBrowserName(),browserVersion:getBrowserVersion(),deviceType:getDeviceType(),deviceModel:model,platform:platform,userAgent:(navigator.userAgent||'').slice(0,240),lastUpdatedAt:now.toISOString(),clientDateTime:now.toLocaleString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Local',location:locationMeta,district:locationMeta.district,latitude:locationMeta.latitude,longitude:locationMeta.longitude};
+      try{const previous=JSON.parse(localStorage.getItem(DEVICE_META_KEY)||'{}');meta.firstCreatedAt=previous.firstCreatedAt||meta.lastUpdatedAt;localStorage.setItem(DEVICE_META_KEY,JSON.stringify(meta));}catch(e){}
+      return meta;
+    }
+    function formatExistingPortalLoginMessage(result){
+      const active=result&&(result.activeSession||result.activeLogin||result.existingSession||result.currentSession);
+      if(!active)return result?.message||'This Portal is already active in another browser or device. Please logout from the other device and login again here.';
+      const when=active.clientDateTime||active.loginDateTime||active.clientTimestamp||active.lastHeartbeatAt||active.createdAt||'Date/time unavailable';
+      const district=active.district||active.location?.district||'District unavailable';
+      const lat=active.latitude??active.location?.latitude??'Unavailable';
+      const lon=active.longitude??active.location?.longitude??'Unavailable';
+      const browser=active.browserName||active.clientLabel||'Browser';
+      return 'This Portal is already login in '+browser+' ('+when+') in '+district+' (District, '+lat+' latitude & '+lon+' longitude). Please logout from other devices properly and login again here. Shuting down, closing browser or anything else from other devices won’t solve this issue.';
+    }
     let offlineMode=false, offlineDb=null, isSyncing=false, activeTabId='tab_'+Math.random().toString(36).slice(2);
     const SHEET_ROW_LIMIT=1000000, SHEET_ROW_RESERVE=50, SHEET_ROW_WARNING=100;
     let serverRowLimits=null;
@@ -2129,8 +2168,9 @@ function checkBirthdayTrigger() {
       const sessionId=getServerSessionId()||('sess_'+Date.now()+'_'+Math.random().toString(36).slice(2));
       try{
         const deviceMeta=await getPortalDeviceMetadata();
-        const result=await postToGoogleServer({action:'claimSession',sessionId:sessionId,userId:(userId||currentUserId||sessionStorage.getItem('portal_user_id')||'Unknown'),authToken:(authToken||''),clientLabel:deviceMeta.browserName+' · '+deviceMeta.platform,deviceId:deviceMeta.deviceId,browserName:deviceMeta.browserName,deviceModel:deviceMeta.deviceModel,deviceType:deviceMeta.deviceType,browserVersion:deviceMeta.browserVersion,platform:deviceMeta.platform,userAgent:deviceMeta.userAgent,clientTimestamp:new Date().toISOString()});
+        const result=await postToGoogleServer({action:'claimSession',sessionId:sessionId,userId:(userId||currentUserId||sessionStorage.getItem('portal_user_id')||'Unknown'),authToken:(authToken||''),clientLabel:deviceMeta.browserName+' · '+deviceMeta.platform,deviceId:deviceMeta.deviceId,browserName:deviceMeta.browserName,deviceModel:deviceMeta.deviceModel,deviceType:deviceMeta.deviceType,browserVersion:deviceMeta.browserVersion,platform:deviceMeta.platform,userAgent:deviceMeta.userAgent,clientTimestamp:new Date().toISOString(),clientDateTime:deviceMeta.clientDateTime,timeZone:deviceMeta.timeZone,district:deviceMeta.district,latitude:deviceMeta.latitude,longitude:deviceMeta.longitude,location:deviceMeta.location});
         if(result.status==='success'){setServerSessionId(sessionId);serverSessionLost=false;startServerSessionHeartbeat();return result;}
+        if(result.status!=='success' && (result.activeSession||result.activeLogin||result.existingSession||result.currentSession)){result.message=formatExistingPortalLoginMessage(result);}
         return result;
       }catch(error){return {status:'unavailable',message:'Google Server session service is unavailable. You can continue in Offline mode; cross-device login protection will resume when the server is reachable.'};}
     }

@@ -345,8 +345,34 @@
     @media(max-width:390px){.portal-header-actions button{font-size:8px!important;padding:5px 6px!important}.portal-tab-row .tab-btn{padding:6px 8px!important}}
   </style>
 
+
+<style id="aanoristays-grouped-sidebar-style">
+:root{--portal-sidebar-width:286px}
+.portal-topbar{height:56px}
+.portal-sidebar{position:fixed;z-index:45;left:0;top:56px;bottom:0;width:var(--portal-sidebar-width);background:#fff;border-right:1px solid #dbe2ea;overflow-y:auto;transform:translateX(0);transition:transform .22s ease;box-shadow:5px 0 18px rgba(15,23,42,.045)}
+.portal-menu-table{padding:10px 9px 22px}
+.portal-menu-group{display:grid;grid-template-columns:112px minmax(0,1fr);border:1px solid #d8dee8;border-bottom:0;min-height:38px;background:#fff}
+.portal-menu-group:last-child{border-bottom:1px solid #d8dee8}
+.portal-menu-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;text-align:left;padding:9px 7px;font-size:11px;line-height:1.25;font-weight:750;color:#263449;background:#f4f6f9;border-right:1px solid #d8dee8;min-height:38px}
+.portal-menu-heading i{font-size:9px;margin-top:2px;transition:transform .18s ease;color:#64748b}
+.portal-menu-group:not(.open) .portal-menu-heading i{transform:rotate(-90deg)}
+.portal-menu-subitems{min-width:0;display:flex;flex-direction:column}
+.portal-menu-group:not(.open) .portal-menu-subitems{display:none}
+.portal-subitem{display:flex;align-items:center;gap:8px;width:100%;min-height:29px;padding:6px 8px;text-align:left;font-size:11px;line-height:1.25;color:#334155;background:#fff;border-bottom:1px solid #e5e9ef;transition:background .15s,color .15s}
+.portal-subitem:last-child{border-bottom:0}
+.portal-subitem i{width:13px;text-align:center;color:#64748b;font-size:10px;flex:none}
+.portal-subitem:hover{background:#f1f5f9;color:#0f172a}
+.portal-subitem.active-tab{background:#e8f0ff!important;color:#174ea6!important;font-weight:800;box-shadow:inset 3px 0 #2563eb}
+.portal-subitem.active-tab i{color:#2563eb}
+.portal-sync-card{padding:9px 7px;background:#f8fafc}
+.portal-sidebar-backdrop{display:none}
+body.portal-sidebar-open main{margin-left:var(--portal-sidebar-width)!important;max-width:none!important;width:calc(100% - var(--portal-sidebar-width))!important}
+@media(max-width:767px){.portal-sidebar{width:min(88vw,310px);transform:translateX(-105%);box-shadow:12px 0 28px rgba(15,23,42,.16)}body.portal-sidebar-open .portal-sidebar{transform:translateX(0)}.portal-sidebar-backdrop{position:fixed;inset:56px 0 0;background:rgba(15,23,42,.35);z-index:44}.portal-sidebar-backdrop.visible{display:block}body.portal-sidebar-open main{margin-left:0!important;width:100%!important}.portal-menu-group{grid-template-columns:116px minmax(0,1fr)}}
+@media(min-width:768px){body:not(.portal-sidebar-open) .portal-sidebar{transform:translateX(-105%)}body:not(.portal-sidebar-open) main{margin-left:0!important;width:100%!important}}
+</style>
+
 </head>
-<body class="text-slate-800 font-sans min-h-screen flex flex-col relative antialiased text-xs" onclick="closeCommentBox()">
+<body class="portal-sidebar-open text-slate-800 font-sans min-h-screen flex flex-col relative antialiased text-xs" onclick="closeCommentBox()">
 
 <!-- BIRTHDAY HURRAY ANIMATION MODAL (TRIGGERS ON 27th September) -->
   <div id="birthday-hurray-modal" class="hidden fixed inset-0 z-[110] bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4 no-print overflow-hidden">
@@ -665,62 +691,62 @@
     <div id="comm-booking-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
   </div>
 
-  <!-- Header Navigation -->
-  <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/60 text-slate-900 sticky top-0 z-40 no-print">
-    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-col items-stretch gap-2.5">
-      <div class="portal-header-top flex flex-col items-stretch gap-2 w-full">
-      <div class="portal-title-row flex items-center justify-start w-full space-x-2.5">
-        <div class="bg-blue-600 p-2 rounded-2xl text-white shadow-sm">
-          <i class="fa-solid fa-hotel text-sm"></i>
-        </div>
-        <div class="portal-brand-copy">
-          <p class="text-sm font-black tracking-tight text-slate-900">Aanaristays</p>
-          <p class="text-[10px] text-slate-500 mt-0.5">Management &amp; Booking Control System</p>
-        </div>
+  <!-- Aanoristays grouped navigation: collapsible two-column menu -->
+  <header class="portal-topbar bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-900 sticky top-0 z-50 no-print">
+    <div class="h-14 px-3 sm:px-5 flex items-center gap-3">
+      <button type="button" id="portal-menu-toggle" onclick="togglePortalSidebar()" aria-label="Open navigation menu" aria-expanded="true" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-700 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="bg-blue-600 w-9 h-9 rounded-xl text-white shadow-sm flex items-center justify-center"><i class="fa-solid fa-hotel text-sm"></i></div>
+        <div class="min-w-0"><p class="text-sm font-black tracking-tight text-slate-900">Aanaristays</p><p class="text-[10px] text-slate-500">Management &amp; Booking Control System</p></div>
       </div>
-      
-      <!-- One UI Pill Navigation -->
-      <nav aria-label="Main navigation" class="portal-tab-row flex flex-nowrap items-center justify-start sm:justify-center gap-1 bg-slate-100 p-1 rounded-full text-[11px] font-medium w-full overflow-x-auto">
-        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn px-3 py-1 rounded-full transition-all active-tab bg-white text-blue-600 shadow-sm font-bold">Dashboard</button>
-        <button onclick="switchTab('booking')" id="btn-booking" class="tab-btn px-3 py-1 rounded-full transition-all text-slate-600 hover:text-slate-900">Booking Details</button>
-        <button onclick="switchTab('quotation')" id="btn-quotation" class="tab-btn px-3 py-1 rounded-full transition-all text-slate-600 hover:text-slate-900">Quotation</button>
-        <button onclick="switchTab('master')" id="btn-master" class="tab-btn px-3 py-1 rounded-full transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1">
-          <i class="fa-solid fa-lock text-[9px] text-amber-500"></i> Master Data
-        </button>
-        <button onclick="switchTab('calendar')" id="btn-calendar" class="tab-btn px-3 py-1 rounded-full transition-all text-slate-600 hover:text-slate-900">Calendar</button>
-      </nav>
-      </div>
+      <div class="flex-1"></div>
+      <button onclick="logoutUser()" title="Logout" aria-label="Logout" class="w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center text-lg"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </header>
 
-      <!-- Compact second row: mode indicator and all portal action buttons -->
-      <div class="portal-header-actions flex flex-wrap items-center justify-center gap-2 w-full border-t border-slate-100 pt-2">
-      <!-- Offline-first controls -->
-      <div class="flex flex-wrap items-center justify-center gap-1.5 text-[10px]">
-        <div class="mode-switch-wrap" role="group" aria-label="Storage mode">
-          <span id="mode-label-offline" class="mode-switch-label active">OFFLINE</span>
-          <label class="mode-switch" title="Move the switch right for Online mode and Google Server live sync">
-            <input id="offline-mode-toggle" type="checkbox" aria-label="Switch between Offline and Online mode" onchange="setOfflineMode(!this.checked)">
-            <span class="mode-switch-track" aria-hidden="true"></span>
-          </label>
-          <span id="mode-label-online" class="mode-switch-label">ONLINE</span>
+  <div id="portal-sidebar-backdrop" class="portal-sidebar-backdrop no-print" onclick="togglePortalSidebar(false)"></div>
+  <aside id="portal-sidebar" class="portal-sidebar no-print" aria-label="Portal navigation">
+    <div class="portal-menu-table">
+      <section class="portal-menu-group open" data-menu-group="dashboard">
+        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('dashboard')" aria-expanded="true"><span>Dashboard</span><i class="fa-solid fa-chevron-down"></i></button>
+        <div class="portal-menu-subitems" id="portal-submenu-dashboard"><button id="btn-dashboard" class="tab-btn portal-subitem active-tab" onclick="switchTab('dashboard')"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></button></div>
+      </section>
+      <section class="portal-menu-group open" data-menu-group="reservation">
+        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('reservation')" aria-expanded="true"><span>Reservation</span><i class="fa-solid fa-chevron-down"></i></button>
+        <div class="portal-menu-subitems" id="portal-submenu-reservation">
+          <button id="btn-booking" class="tab-btn portal-subitem" onclick="switchTab('booking')"><i class="fa-solid fa-calendar-check"></i><span>Booking Details</span></button>
+          <button id="btn-quotation" class="tab-btn portal-subitem" onclick="switchTab('quotation')"><i class="fa-solid fa-file-invoice-dollar"></i><span>Quotation</span></button>
+          <button id="btn-calendar" class="tab-btn portal-subitem" onclick="switchTab('calendar')"><i class="fa-solid fa-calendar-days"></i><span>Calendar</span></button>
         </div>
-        <span id="sync-transfer" class="hidden inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-100 px-2 py-1 text-blue-700 font-bold whitespace-nowrap" aria-live="polite"><i id="sync-transfer-icon" class="fa-solid fa-cloud-arrow-up"></i><span id="sync-transfer-label">Uploading 0%</span></span>
-        <span id="sync-status" class="inline-flex items-center gap-1 text-slate-500 font-semibold" aria-live="polite"><i class="fa-solid fa-cloud-arrow-down"></i> Offline ready</span>
-      </div>
-      </div>
+      </section>
+      <section class="portal-menu-group open" data-menu-group="administration">
+        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('administration')" aria-expanded="true"><span>Administration</span><i class="fa-solid fa-chevron-down"></i></button>
+        <div class="portal-menu-subitems" id="portal-submenu-administration"><button id="btn-master" class="tab-btn portal-subitem" onclick="switchTab('master')"><i class="fa-solid fa-lock"></i><span>Master Data</span></button></div>
+      </section>
+      <section class="portal-menu-group open" data-menu-group="actions">
+        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('actions')" aria-expanded="true"><span>Action Button</span><i class="fa-solid fa-chevron-down"></i></button>
+        <div class="portal-menu-subitems" id="portal-submenu-actions">
+          <button type="button" class="portal-subitem" onclick="openAlertModal()"><i class="fa-solid fa-bell"></i><span>Alert</span><span id="alert-badge" class="hidden ml-auto bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">0</span></button>
+          <button type="button" class="portal-subitem" onclick="saveChanges()"><i class="fa-solid fa-floppy-disk"></i><span>GSave</span></button>
+          <button type="button" class="portal-subitem" onclick="requestDataWipe()"><i class="fa-solid fa-trash-can"></i><span>Wipe Data</span></button>
+          <button type="button" class="portal-subitem" onclick="showExportChoices()"><i class="fa-solid fa-file-export"></i><span>Export</span></button>
+        </div>
+      </section>
+      <section class="portal-menu-group open" data-menu-group="synchronisation">
+        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('synchronisation')" aria-expanded="true"><span>Synchronisation</span><i class="fa-solid fa-chevron-down"></i></button>
+        <div class="portal-menu-subitems" id="portal-submenu-synchronisation">
+          <div class="portal-sync-card">
+            <div class="flex items-center justify-between gap-2"><span id="mode-label-offline" class="mode-switch-label active">OFFLINE</span><label class="mode-switch" title="Switch to Online mode and Google Server live sync"><input id="offline-mode-toggle" type="checkbox" aria-label="Switch between Offline and Online mode" onchange="setOfflineMode(!this.checked)"><span class="mode-switch-track" aria-hidden="true"></span></label><span id="mode-label-online" class="mode-switch-label">ONLINE</span></div>
+            <span id="sync-transfer" class="hidden inline-flex items-center gap-1 mt-2 rounded-lg bg-blue-50 border border-blue-100 px-2 py-1 text-blue-700 font-bold text-[10px]" aria-live="polite"><i id="sync-transfer-icon" class="fa-solid fa-cloud-arrow-up"></i><span id="sync-transfer-label">Uploading 0%</span></span>
+            <span id="sync-status" class="inline-flex items-center gap-1 mt-2 text-slate-500 font-semibold text-[10px]" aria-live="polite"><i class="fa-solid fa-cloud-arrow-down"></i> Offline ready</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </aside>
 
-      <!-- Third row: portal action buttons, kept separate from storage/sync controls. -->
-      <div class="portal-header-actions flex flex-wrap items-center justify-start gap-2 w-full border-t border-slate-100 pt-2">
-      <!-- Action Buttons -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button onclick="openAlertModal()" title="View Alerts" class="relative bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
-          <i class="fa-solid fa-bell text-[10px]"></i> Alerts
-          <span id="alert-badge" class="hidden absolute -top-1 -right-1 bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full border border-white animate-bounce">0</span>
-        </button>
-        <!-- Save Button -->
-        <button onclick="saveChanges()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
-          <i class="fa-solid fa-floppy-disk text-[10px]"></i> GSave
-        </button>
-        
         <div id="wipe-layer-1-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
           <div class="bg-white rounded-3xl shadow-2xl border border-rose-100 max-w-sm w-full p-6 text-center space-y-4">
             <div class="bg-rose-100 text-rose-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto text-3xl shadow-sm">
@@ -736,7 +762,6 @@
             </div>
           </div>
         </div>
-
         <div id="wipe-layer-2-modal" class="hidden fixed inset-0 z-[70] bg-rose-900/80 backdrop-blur-md flex items-center justify-center p-4 no-print">
           <div class="bg-black rounded-3xl shadow-2xl border border-rose-600 max-w-sm w-full p-6 text-center space-y-4">
             <div class="text-rose-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto text-4xl animate-pulse">
@@ -752,21 +777,6 @@
             </div>
           </div>
         </div>
-
-        <button onclick="requestDataWipe()" class="bg-rose-600 hover:bg-rose-700 text-white border border-rose-800 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition shadow-sm">
-          <i class="fa-solid fa-skull-crossbones text-[8px]"></i> Wipe Data
-        </button>
-
-        <button onclick="showExportChoices()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
-          <i class="fa-solid fa-file-excel text-[10px]"></i> Export
-        </button>
-        <button onclick="logoutUser()" title="Logout" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
-          <i class="fa-solid fa-right-from-bracket text-[10px]"></i> Logout
-        </button>
-      </div>
-      </div>
-    </div>
-  </header>
 
   <div id="offline-sync-modal" class="hidden fixed inset-0 z-[140] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl shadow-2xl border border-blue-100 max-w-sm w-full p-5 text-center space-y-3">
@@ -3655,6 +3665,24 @@ function checkBirthdayTrigger() {
       calculateModalBilling();
     }
 
+    window.addEventListener('DOMContentLoaded',()=>{if(window.matchMedia('(max-width: 767px)').matches)togglePortalSidebar(false);});
+    function togglePortalSidebar(force) {
+      const shouldOpen = typeof force === 'boolean' ? force : !document.body.classList.contains('portal-sidebar-open');
+      document.body.classList.toggle('portal-sidebar-open', shouldOpen);
+      const backdrop=document.getElementById('portal-sidebar-backdrop');
+      if(backdrop)backdrop.classList.toggle('visible',shouldOpen && window.matchMedia('(max-width: 767px)').matches);
+      const toggle=document.getElementById('portal-menu-toggle');
+      if(toggle){toggle.setAttribute('aria-expanded',String(shouldOpen));toggle.setAttribute('aria-label',shouldOpen?'Close navigation menu':'Open navigation menu');}
+    }
+    function togglePortalMenu(group) {
+      const section=document.querySelector('[data-menu-group="'+group+'"]');
+      if(!section)return;
+      const open=section.classList.toggle('open');
+      const button=section.querySelector('.portal-menu-heading');
+      if(button)button.setAttribute('aria-expanded',String(open));
+    }
+    window.addEventListener('resize',()=>{const backdrop=document.getElementById('portal-sidebar-backdrop');if(backdrop)backdrop.classList.toggle('visible',document.body.classList.contains('portal-sidebar-open')&&window.matchMedia('(max-width: 767px)').matches);});
+
     function switchTab(tabId) {
       if (tabId === 'master' && !isMasterUnlocked) {
         openMasterAuthModal();
@@ -3679,6 +3707,7 @@ function checkBirthdayTrigger() {
         handleDashboardYearChange(defaultAppYear);
       }
       if (tabId === 'quotation') renderQuotations();
+      if (window.matchMedia('(max-width: 767px)').matches) togglePortalSidebar(false);
     }
 
     function selectDashboardYear(year) {

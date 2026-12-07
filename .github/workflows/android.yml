@@ -16,12 +16,12 @@ jobs:
 
       - name: Extract app source archive
         run: |
-          if [ ! -f Aanaristays-Android-Source ]; then
-            echo 'Missing Aanaristays-Android-Source in repository root.'
+          if [ ! -f Aanaristays-Android-Source.zip ]; then
+            echo 'Missing Aanaristays-Android-Source.zip in repository root.'
             exit 1
           fi
           mkdir -p app-source
-          unzip -q Aanaristays-Android-Source -d app-source
+          unzip -q Aanaristays-Android-Source.zip -d app-source
           APP_DIR=app-source
           if [ ! -f "$APP_DIR/package.json" ]; then
             echo 'package.json is missing from the source archive.'

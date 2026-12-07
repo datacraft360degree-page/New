@@ -292,6 +292,59 @@
 }
 </style>
 
+
+
+  <style id="aanoristays-whatsapp-workspace">
+    /* WhatsApp Desktop-inspired shell. Existing portal screens and handlers remain intact. */
+    :root{--wa-green:#075e54;--wa-deep:#064e45;--wa-pale:#e9f5f1;--wa-line:#e7ecea;--wa-canvas:#f0f2f5}
+    body{background:var(--wa-canvas)!important}
+    body>header.no-print{position:fixed!important;inset:0 auto 0 0!important;width:258px!important;height:100dvh!important;z-index:45!important;
+      background:#fff!important;border-right:1px solid var(--wa-line)!important;border-bottom:0!important;backdrop-filter:none!important;overflow-y:auto!important;overflow-x:hidden!important}
+    body>header.no-print>.max-w-7xl{max-width:none!important;width:100%!important;height:100%!important;min-height:100%;margin:0!important;padding:18px 13px calc(18px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important}
+    .portal-header-top{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:18px!important}
+    .portal-title-row{padding:2px 7px 14px!important;border-bottom:1px solid var(--wa-line);gap:11px!important}
+    .portal-title-row>div:first-child{background:var(--wa-green)!important;border-radius:13px!important;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
+    .portal-brand-copy p:first-child{font-size:17px!important;color:#111b21!important;line-height:1.15}
+    .portal-brand-copy p:last-child{font-size:9px!important;line-height:1.35}
+    .portal-tab-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;width:100%!important;max-width:none!important;overflow:visible!important;white-space:normal!important;background:transparent!important;padding:0!important;border-radius:0!important}
+    .portal-tab-row .tab-btn{display:flex!important;align-items:center!important;gap:12px!important;justify-content:flex-start!important;width:100%!important;min-height:44px!important;padding:10px 12px!important;border-radius:10px!important;text-align:left!important;font-size:12px!important;font-weight:600!important;color:#54656f!important;background:transparent!important;box-shadow:none!important}
+    .portal-tab-row .tab-btn:before{font-family:"Font Awesome 6 Free";font-weight:900;display:inline-flex;width:18px;justify-content:center;font-size:14px;color:#667781}
+    #btn-dashboard:before{content:"\f3fd"} #btn-booking:before{content:"\f274"} #btn-quotation:before{content:"\f571"} #btn-master:before{content:"\f0ad"} #btn-calendar:before{content:"\f073"}
+    .portal-tab-row .tab-btn.active-tab{background:var(--wa-pale)!important;color:var(--wa-deep)!important;font-weight:800!important;box-shadow:inset 3px 0 0 var(--wa-green)!important}
+    .portal-tab-row .tab-btn.active-tab:before{color:var(--wa-green)}
+    .portal-header-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;padding:12px 0 0!important;border-top:1px solid var(--wa-line)!important}
+    .portal-header-actions>div{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;width:100%!important}
+    .portal-header-actions button{justify-content:flex-start!important;width:100%!important;min-height:36px!important;padding:8px 10px!important;border-radius:9px!important;font-size:11px!important}
+    .mode-switch-wrap{justify-content:center!important;width:100%!important;box-sizing:border-box}
+    #sync-status{justify-content:center!important;min-height:24px}
+    body>main.no-print{margin:0 0 0 258px!important;width:calc(100% - 258px)!important;max-width:none!important;min-width:0!important;padding:22px 24px 30px!important;box-sizing:border-box!important}
+    .tab-content{min-width:0}
+    .tab-content>div,.tab-content>section{scroll-margin-top:18px}
+    #tab-dashboard>.bg-gradient-to-r{background:linear-gradient(115deg,#075e54,#128c7e)!important;border-radius:14px!important}
+    .tab-content .rounded-3xl{border-radius:14px}
+    @media(min-width:1100px){body>main.no-print{padding-left:30px!important;padding-right:30px!important}}
+    @media(max-width:760px){
+      body>header.no-print{position:sticky!important;top:0!important;left:auto!important;right:auto!important;width:100%!important;height:auto!important;max-height:none!important;border-right:0!important;border-bottom:1px solid var(--wa-line)!important;overflow:visible!important}
+      body>header.no-print>.max-w-7xl{height:auto!important;min-height:0!important;padding:9px 10px 8px!important;gap:8px!important}
+      .portal-header-top{gap:8px!important}
+      .portal-title-row{padding:0 2px 7px!important;gap:8px!important}
+      .portal-title-row>div:first-child{width:34px;height:34px;border-radius:10px!important}
+      .portal-brand-copy p:first-child{font-size:14px!important}
+      .portal-brand-copy p:last-child{font-size:8px!important}
+      .portal-tab-row{flex-direction:row!important;gap:4px!important;overflow-x:auto!important;scrollbar-width:none!important;padding:0 0 2px!important}
+      .portal-tab-row::-webkit-scrollbar{display:none}
+      .portal-tab-row .tab-btn{flex:0 0 auto!important;width:auto!important;min-height:36px!important;padding:7px 10px!important;font-size:10px!important;border-radius:9px!important;gap:6px!important}
+      .portal-tab-row .tab-btn:before{width:auto;font-size:11px}
+      .portal-header-actions{flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;padding-top:7px!important}
+      .portal-header-actions>div{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:5px!important;width:auto!important}
+      .portal-header-actions button{width:auto!important;min-height:30px!important;padding:6px 8px!important;font-size:9px!important}
+      .mode-switch-wrap{width:auto!important}
+      body>main.no-print{margin:0!important;width:100%!important;padding:12px 10px calc(18px + env(safe-area-inset-bottom))!important}
+      #toast{left:10px!important;right:10px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important}
+    }
+    @media(max-width:390px){.portal-header-actions button{font-size:8px!important;padding:5px 6px!important}.portal-tab-row .tab-btn{padding:6px 8px!important}}
+  </style>
+
 </head>
 <body class="text-slate-800 font-sans min-h-screen flex flex-col relative antialiased text-xs" onclick="closeCommentBox()">
 
@@ -620,13 +673,14 @@
         <div class="bg-blue-600 p-2 rounded-2xl text-white shadow-sm">
           <i class="fa-solid fa-hotel text-sm"></i>
         </div>
-        <div>
+        <div class="portal-brand-copy">
+          <p class="text-sm font-black tracking-tight text-slate-900">Aanaristays</p>
           <p class="text-[10px] text-slate-500 mt-0.5">Management &amp; Booking Control System</p>
         </div>
       </div>
       
       <!-- One UI Pill Navigation -->
-      <nav class="portal-tab-row flex flex-nowrap items-center justify-start sm:justify-center gap-1 bg-slate-100 p-1 rounded-full text-[11px] font-medium w-full overflow-x-auto">
+      <nav aria-label="Main navigation" class="portal-tab-row flex flex-nowrap items-center justify-start sm:justify-center gap-1 bg-slate-100 p-1 rounded-full text-[11px] font-medium w-full overflow-x-auto">
         <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn px-3 py-1 rounded-full transition-all active-tab bg-white text-blue-600 shadow-sm font-bold">Dashboard</button>
         <button onclick="switchTab('booking')" id="btn-booking" class="tab-btn px-3 py-1 rounded-full transition-all text-slate-600 hover:text-slate-900">Booking Details</button>
         <button onclick="switchTab('quotation')" id="btn-quotation" class="tab-btn px-3 py-1 rounded-full transition-all text-slate-600 hover:text-slate-900">Quotation</button>

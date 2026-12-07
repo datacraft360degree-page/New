@@ -1983,6 +1983,11 @@ function checkBirthdayTrigger() {
       if (path.endsWith('/homestay-booking-portal')) return 'HOMESTAY';
       if (path.endsWith('/test')) return 'TEST';
       if (path.endsWith('/new')) return 'NEW';
+      // Native Capacitor builds open at a local WebView root (usually / or
+      // /index.html), not at a named GitHub Pages route. This Android package
+      // is configured for the NEW portal's separate authentication/data scope.
+      const isNativeLocal = (location.hostname === 'localhost' || location.protocol === 'capacitor:' || location.protocol === 'file:');
+      if (isNativeLocal && (path === '' || path === '/' || path === '/index.html')) return 'NEW';
       throw new Error('Unknown portal path. Open this application from its approved GitHub Pages link.');
     })();
     const PORTAL_STORAGE_PREFIX = 'business-portal:' + PORTAL_KEY + ':';
@@ -4870,77 +4875,7 @@ function updateDashboardCards() {
       document.body.appendChild(preview);
       const frame=document.getElementById('quotation-preview-frame');
       const htmlDocument=`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeRemarkHtml(filename)}</title><style>html,body{margin:0;padding:0;background:#fff}body{width:190mm;margin:0 auto}@media screen and (max-width:700px){body{width:100%;overflow-x:auto}}@page{size:A4;margin:0}@media print{html,body{width:190mm;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.qpdf{break-inside:avoid}}</style></head><body>${pdfRoot.innerHTML}
-  <!-- Collapsible navigation groups: preserves the original tab buttons and switchTab logic. -->
-  <style id="aanaristays-dropdown-navigation">
-    .portal-tab-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;overflow:visible!important;white-space:normal!important;background:transparent!important;padding:0!important;border-radius:0!important}
-    .portal-tab-row>.tab-btn{width:100%!important;min-height:43px!important;justify-content:flex-start!important;text-align:left!important;border-radius:10px!important;padding:10px 12px!important;background:transparent!important;color:#54656f!important;box-shadow:none!important;font-size:12px!important;font-weight:650!important}
-    .portal-tab-row>.tab-btn:before{font-family:"Font Awesome 6 Free";font-weight:900;display:inline-flex;width:19px;justify-content:center;font-size:14px;color:#667781}
-    #btn-dashboard:before{content:"\f3fd"}
-    .aa-nav-dropdown{border:1px solid #e8edf1;border-radius:11px;background:#fff;overflow:hidden}
-    .aa-nav-dropdown>summary{list-style:none;display:flex;align-items:center;gap:11px;min-height:43px;padding:10px 12px;cursor:pointer;color:#42515c;font-size:12px;font-weight:700;user-select:none}
-    .aa-nav-dropdown>summary::-webkit-details-marker{display:none}
-    .aa-nav-dropdown>summary:before{font-family:"Font Awesome 6 Free";font-weight:900;display:inline-flex;width:19px;justify-content:center;color:#667781;font-size:14px}
-    .aa-nav-dropdown[data-group="reservations"]>summary:before{content:"\f02d"}
-    .aa-nav-dropdown[data-group="administration"]>summary:before{content:"\f013"}
-    .aa-nav-dropdown>summary:after{content:"\f107";font-family:"Font Awesome 6 Free";font-weight:900;margin-left:auto;color:#82909a;transition:transform .18s ease}
-    .aa-nav-dropdown[open]>summary:after{transform:rotate(180deg)}
-    .aa-nav-children{padding:2px 7px 8px 16px;display:flex;flex-direction:column;gap:3px}
-    .aa-nav-children .tab-btn{width:100%!important;min-height:38px!important;justify-content:flex-start!important;text-align:left!important;padding:8px 10px 8px 13px!important;border-radius:8px!important;background:transparent!important;color:#60717c!important;box-shadow:none!important;font-size:11px!important;font-weight:600!important}
-    .aa-nav-children .tab-btn:before{font-family:"Font Awesome 6 Free";font-weight:900;display:inline-flex;width:18px;justify-content:center;color:#82909a}
-    #btn-booking:before{content:"\f274"} #btn-quotation:before{content:"\f571"} #btn-calendar:before{content:"\f073"} #btn-master:before{content:"\f0ad"}
-    .portal-tab-row .tab-btn.active-tab{background:#e7f7f2!important;color:#075e54!important;font-weight:800!important;box-shadow:inset 3px 0 0 #00a884!important}
-    .portal-tab-row .tab-btn.active-tab:before{color:#008f72!important}
-    .aa-nav-dropdown.has-active>summary{color:#075e54;background:#f1faf7}
-    @media(max-width:760px){
-      .portal-tab-row{display:flex!important;flex-direction:column!important;gap:5px!important;max-height:42vh;overflow-y:auto!important;padding:2px 0!important}
-      .portal-tab-row>.tab-btn,.aa-nav-dropdown>summary{min-height:39px!important;padding:8px 10px!important}
-      .aa-nav-children .tab-btn{min-height:35px!important}
-      .aa-nav-dropdown{flex:0 0 auto}
-    }
-  </style>
-  <script id="aanaristays-dropdown-navigation-script">
-  (function(){
-    function buildDropdownNavigation(){
-      var nav=document.querySelector('.portal-tab-row');
-      if(!nav || nav.dataset.dropdownReady==='1') return;
-      var dashboard=document.getElementById('btn-dashboard');
-      var booking=document.getElementById('btn-booking');
-      var quotation=document.getElementById('btn-quotation');
-      var master=document.getElementById('btn-master');
-      var calendar=document.getElementById('btn-calendar');
-      if(!dashboard||!booking||!quotation||!master||!calendar) return;
-      nav.dataset.dropdownReady='1';
-      var reservations=document.createElement('details');
-      reservations.className='aa-nav-dropdown'; reservations.dataset.group='reservations';
-      reservations.innerHTML='<summary>Reservations</summary><div class="aa-nav-children"></div>';
-      var administration=document.createElement('details');
-      administration.className='aa-nav-dropdown'; administration.dataset.group='administration';
-      administration.innerHTML='<summary>Administration</summary><div class="aa-nav-children"></div>';
-      nav.appendChild(dashboard);
-      nav.appendChild(reservations);
-      nav.appendChild(administration);
-      reservations.querySelector('.aa-nav-children').append(booking,quotation,calendar);
-      administration.querySelector('.aa-nav-children').append(master);
-      function syncActive(){
-        [reservations,administration].forEach(function(group){
-          var active=!!group.querySelector('.tab-btn.active-tab');
-          group.classList.toggle('has-active',active);
-          if(active) group.open=true;
-        });
-      }
-      nav.querySelectorAll('.tab-btn').forEach(function(button){
-        button.addEventListener('click',function(){
-          window.setTimeout(syncActive,0);
-          var parent=button.closest('.aa-nav-dropdown');
-          if(parent) parent.open=true;
-        });
-      });
-      syncActive();
-    }
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',buildDropdownNavigation);
-    else buildDropdownNavigation();
-  })();
-  </script>
+
 
 </body></html>`;
       const previewUrl=URL.createObjectURL(new Blob([htmlDocument],{type:'text/html;charset=utf-8'}));

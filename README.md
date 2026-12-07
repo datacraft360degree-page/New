@@ -347,14 +347,13 @@
 
 
 <style id="aanoristays-grouped-sidebar-style">
-:root{--portal-sidebar-width:260px}
-.portal-topbar{height:72px}
-.portal-topbar-inner{height:72px;display:grid;grid-template-columns:1fr minmax(0,2fr) 1fr;align-items:center;gap:12px;padding:0 16px}
-.portal-topbar-brand{justify-self:center;text-align:center;min-width:0}
-.portal-topbar-brand .brand-title{font-size:16px;font-weight:900;line-height:1.25;color:#0f2744;letter-spacing:.01em}
-.portal-topbar-brand .brand-subtitle{font-size:11px;color:#64748b;line-height:1.3;margin-top:3px}
+:root{--portal-sidebar-width:270px;--portal-header-height:64px}
+.portal-topbar{height:var(--portal-header-height)}
+.portal-topbar-inner{height:var(--portal-header-height);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:0 16px}
+.portal-topbar-brand{display:none!important}
 .portal-topbar-logout{justify-self:end}
-.portal-sidebar{position:fixed;z-index:45;left:0;top:72px;bottom:0;width:var(--portal-sidebar-width);background:#fff;border-right:1px solid #dbe2ea;overflow-y:auto;transform:translateX(0);transition:transform .22s ease;box-shadow:5px 0 18px rgba(15,23,42,.045)}
+.portal-sidebar{position:fixed;z-index:61;left:0;top:var(--portal-header-height);bottom:0;width:var(--portal-sidebar-width);max-width:88vw;background:#fff;border-right:1px solid #dbe2ea;overflow-y:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 28px rgba(15,23,42,.16)}
+body.portal-sidebar-open .portal-sidebar{transform:translateX(0)}
 .portal-menu-table{padding:12px 10px 24px}
 .portal-menu-group{display:block;margin:0 0 5px;border:1px solid #e1e7ef;border-radius:7px;overflow:hidden;background:#fff}
 .portal-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:11px 12px;font-size:12px;line-height:1.3;font-weight:750;color:#263449;background:#f5f7fa;transition:background .15s,color .15s}
@@ -363,30 +362,25 @@
 .portal-menu-group:not(.open) .portal-menu-heading i{transform:rotate(-90deg)}
 .portal-menu-subitems{min-width:0;display:flex;flex-direction:column;padding:3px 0 5px;background:#fff}
 .portal-menu-group:not(.open) .portal-menu-subitems{display:none}
-.portal-subitem{display:flex;align-items:center;gap:9px;width:100%;min-height:34px;padding:8px 12px 8px 25px;text-align:left;font-size:11px;line-height:1.3;color:#334155;background:#fff;transition:background .15s,color .15s}
+.portal-subitem{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:8px 12px 8px 25px;text-align:left;font-size:11px;line-height:1.3;color:#334155;background:#fff;transition:background .15s,color .15s}
 .portal-subitem i{width:14px;text-align:center;color:#64748b;font-size:10px;flex:none}
 .portal-subitem:hover{background:#f1f5f9;color:#0f172a}
 .portal-subitem.active-tab{background:#e8f0ff!important;color:#174ea6!important;font-weight:800;box-shadow:inset 3px 0 #2563eb}
 .portal-subitem.active-tab i{color:#2563eb}
 .portal-sync-card{padding:8px 12px 8px 25px;background:#fff}
-.portal-sidebar-backdrop{display:none}
-body.portal-sidebar-open main{margin-left:var(--portal-sidebar-width)!important;max-width:none!important;width:calc(100% - var(--portal-sidebar-width))!important}
+.portal-sidebar-backdrop{display:none;position:fixed;inset:var(--portal-header-height) 0 0;background:rgba(15,23,42,.22);z-index:60}
+.portal-sidebar-backdrop.visible{display:block}
+body.portal-sidebar-open main{margin-left:0!important;margin-right:0!important;max-width:none!important;width:100%!important}
+main{box-sizing:border-box;max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
+body{min-height:100vh;min-height:100dvh}
 @media(max-width:767px){
- .portal-topbar{height:64px}
- .portal-topbar-inner{height:64px;grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;padding:0 9px}
- .portal-topbar-brand .brand-title{font-size:13px}
- .portal-topbar-brand .brand-subtitle{font-size:9px}
- .portal-sidebar{top:64px;width:min(86vw,300px);transform:translateX(-105%);box-shadow:12px 0 28px rgba(15,23,42,.16)}
- body.portal-sidebar-open .portal-sidebar{transform:translateX(0)}
- .portal-sidebar-backdrop{position:fixed;inset:64px 0 0;background:rgba(15,23,42,.35);z-index:44}
- .portal-sidebar-backdrop.visible{display:block}
- body.portal-sidebar-open main{margin-left:0!important;width:100%!important}
+ .portal-topbar-inner{grid-template-columns:1fr 1fr;padding:0 9px}
+ .portal-sidebar{width:min(88vw,300px)}
 }
-@media(min-width:768px){body:not(.portal-sidebar-open) .portal-sidebar{transform:translateX(-105%)}body:not(.portal-sidebar-open) main{margin-left:0!important;width:100%!important}}
 </style>
 
 </head>
-<body class="portal-sidebar-open text-slate-800 font-sans min-h-screen flex flex-col relative antialiased text-xs" onclick="closeCommentBox()">
+<body class="text-slate-800 font-sans min-h-screen flex flex-col relative antialiased text-xs" onclick="closeCommentBox()">
 
 <!-- BIRTHDAY HURRAY ANIMATION MODAL (TRIGGERS ON 27th September) -->
   <div id="birthday-hurray-modal" class="hidden fixed inset-0 z-[110] bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4 no-print overflow-hidden">
@@ -708,13 +702,9 @@ body.portal-sidebar-open main{margin-left:var(--portal-sidebar-width)!important;
   <!-- Aanoristays grouped navigation: collapsible two-column menu -->
   <header class="portal-topbar bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-900 sticky top-0 z-50 no-print">
     <div class="portal-topbar-inner">
-      <button type="button" id="portal-menu-toggle" onclick="togglePortalSidebar()" aria-label="Close navigation menu" aria-expanded="true" class="w-10 h-10 rounded-xl hover:bg-slate-100 text-slate-700 flex items-center justify-center text-lg">
+      <button type="button" id="portal-menu-toggle" onclick="togglePortalSidebar()" aria-label="Open navigation menu" aria-expanded="false" class="w-10 h-10 rounded-xl hover:bg-slate-100 text-slate-700 flex items-center justify-center text-lg justify-self-start">
         <i class="fa-solid fa-bars"></i>
       </button>
-      <div class="portal-topbar-brand">
-        <p class="brand-title">Aanaristays</p>
-        <p class="brand-subtitle">Management &amp; Booking Control System</p>
-      </div>
       <button onclick="logoutUser()" title="Logout" aria-label="Logout" class="portal-topbar-logout w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center text-lg"><i class="fa-solid fa-power-off"></i></button>
     </div>
   </header>
@@ -741,17 +731,17 @@ body.portal-sidebar-open main{margin-left:var(--portal-sidebar-width)!important;
       <section class="portal-menu-group" data-menu-group="actions">
         <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('actions')" aria-expanded="false"><span>Action Button</span><i class="fa-solid fa-chevron-down"></i></button>
         <div class="portal-menu-subitems" id="portal-submenu-actions">
-          <button type="button" class="portal-subitem" onclick="openAlertModal()"><i class="fa-solid fa-bell"></i><span>Alert</span><span id="alert-badge" class="hidden ml-auto bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">0</span></button>
-          <button type="button" class="portal-subitem" onclick="saveChanges()"><i class="fa-solid fa-floppy-disk"></i><span>GSave</span></button>
-          <button type="button" class="portal-subitem" onclick="requestDataWipe()"><i class="fa-solid fa-trash-can"></i><span>Wipe Data</span></button>
-          <button type="button" class="portal-subitem" onclick="showExportChoices()"><i class="fa-solid fa-file-export"></i><span>Export</span></button>
+          <button type="button" class="portal-subitem" onclick="openAlertModal();togglePortalSidebar(false)"><i class="fa-solid fa-bell"></i><span>Alert</span><span id="alert-badge" class="hidden ml-auto bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">0</span></button>
+          <button type="button" class="portal-subitem" onclick="saveChanges();togglePortalSidebar(false)"><i class="fa-solid fa-floppy-disk"></i><span>GSave</span></button>
+          <button type="button" class="portal-subitem" onclick="requestDataWipe();togglePortalSidebar(false)"><i class="fa-solid fa-trash-can"></i><span>Wipe Data</span></button>
+          <button type="button" class="portal-subitem" onclick="showExportChoices();togglePortalSidebar(false)"><i class="fa-solid fa-file-export"></i><span>Export</span></button>
         </div>
       </section>
-      <section class="portal-menu-group" data-menu-group="synchronisation">
-        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('synchronisation')" aria-expanded="false"><span>Synchronisation</span><i class="fa-solid fa-chevron-down"></i></button>
-        <div class="portal-menu-subitems" id="portal-submenu-synchronisation">
+      <section class="portal-menu-group" data-menu-group="mode">
+        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('mode')" aria-expanded="false"><span>Mode</span><i class="fa-solid fa-chevron-down"></i></button>
+        <div class="portal-menu-subitems" id="portal-submenu-mode">
           <div class="portal-sync-card">
-            <div class="flex items-center justify-between gap-2"><span id="mode-label-offline" class="mode-switch-label active">OFFLINE</span><label class="mode-switch" title="Switch to Online mode and Google Server live sync"><input id="offline-mode-toggle" type="checkbox" aria-label="Switch between Offline and Online mode" onchange="setOfflineMode(!this.checked)"><span class="mode-switch-track" aria-hidden="true"></span></label><span id="mode-label-online" class="mode-switch-label">ONLINE</span></div>
+            <div class="flex items-center justify-between gap-2"><span id="mode-label-offline" class="mode-switch-label active">OFFLINE</span><label class="mode-switch" title="Switch to Online mode and Google Server live sync"><input id="offline-mode-toggle" type="checkbox" aria-label="Switch between Offline and Online mode" onchange="setOfflineMode(!this.checked);togglePortalSidebar(false)"><span class="mode-switch-track" aria-hidden="true"></span></label><span id="mode-label-online" class="mode-switch-label">ONLINE</span></div>
             <span id="sync-transfer" class="hidden inline-flex items-center gap-1 mt-2 rounded-lg bg-blue-50 border border-blue-100 px-2 py-1 text-blue-700 font-bold text-[10px]" aria-live="polite"><i id="sync-transfer-icon" class="fa-solid fa-cloud-arrow-up"></i><span id="sync-transfer-label">Uploading 0%</span></span>
             <span id="sync-status" class="inline-flex items-center gap-1 mt-2 text-slate-500 font-semibold text-[10px]" aria-live="polite"><i class="fa-solid fa-cloud-arrow-down"></i> Offline ready</span>
           </div>
@@ -3678,12 +3668,12 @@ function checkBirthdayTrigger() {
       calculateModalBilling();
     }
 
-    window.addEventListener('DOMContentLoaded',()=>{if(window.matchMedia('(max-width: 767px)').matches)togglePortalSidebar(false);else togglePortalSidebar(true);});
+    window.addEventListener('DOMContentLoaded',()=>togglePortalSidebar(false));
     function togglePortalSidebar(force) {
       const shouldOpen = typeof force === 'boolean' ? force : !document.body.classList.contains('portal-sidebar-open');
       document.body.classList.toggle('portal-sidebar-open', shouldOpen);
       const backdrop=document.getElementById('portal-sidebar-backdrop');
-      if(backdrop)backdrop.classList.toggle('visible',shouldOpen && window.matchMedia('(max-width: 767px)').matches);
+      if(backdrop)backdrop.classList.toggle('visible',shouldOpen);
       const toggle=document.getElementById('portal-menu-toggle');
       if(toggle){toggle.setAttribute('aria-expanded',String(shouldOpen));toggle.setAttribute('aria-label',shouldOpen?'Close navigation menu':'Open navigation menu');}
     }
@@ -3694,7 +3684,7 @@ function checkBirthdayTrigger() {
       const button=section.querySelector('.portal-menu-heading');
       if(button)button.setAttribute('aria-expanded',String(open));
     }
-    window.addEventListener('resize',()=>{const backdrop=document.getElementById('portal-sidebar-backdrop');if(backdrop)backdrop.classList.toggle('visible',document.body.classList.contains('portal-sidebar-open')&&window.matchMedia('(max-width: 767px)').matches);});
+    window.addEventListener('resize',()=>{const backdrop=document.getElementById('portal-sidebar-backdrop');if(backdrop)backdrop.classList.toggle('visible',document.body.classList.contains('portal-sidebar-open'));});
 
     function switchTab(tabId) {
       if (tabId === 'master' && !isMasterUnlocked) {
@@ -3720,7 +3710,7 @@ function checkBirthdayTrigger() {
         handleDashboardYearChange(defaultAppYear);
       }
       if (tabId === 'quotation') renderQuotations();
-      if (window.matchMedia('(max-width: 767px)').matches) togglePortalSidebar(false);
+      togglePortalSidebar(false);
     }
 
     function selectDashboardYear(year) {

@@ -292,93 +292,6 @@
 }
 </style>
 
-
-
-  <style id="aanoristays-whatsapp-workspace">
-    /* WhatsApp Desktop-inspired shell. Existing portal screens and handlers remain intact. */
-    :root{--wa-green:#075e54;--wa-deep:#064e45;--wa-pale:#e9f5f1;--wa-line:#e7ecea;--wa-canvas:#f0f2f5}
-    body{background:var(--wa-canvas)!important}
-    body>header.no-print{position:fixed!important;inset:0 auto 0 0!important;width:258px!important;height:100dvh!important;z-index:45!important;
-      background:#fff!important;border-right:1px solid var(--wa-line)!important;border-bottom:0!important;backdrop-filter:none!important;overflow-y:auto!important;overflow-x:hidden!important}
-    body>header.no-print>.max-w-7xl{max-width:none!important;width:100%!important;height:100%!important;min-height:100%;margin:0!important;padding:18px 13px calc(18px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important}
-    .portal-header-top{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:18px!important}
-    .portal-title-row{padding:2px 7px 14px!important;border-bottom:1px solid var(--wa-line);gap:11px!important}
-    .portal-title-row>div:first-child{background:var(--wa-green)!important;border-radius:13px!important;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
-    .portal-brand-copy p:first-child{font-size:17px!important;color:#111b21!important;line-height:1.15}
-    .portal-brand-copy p:last-child{font-size:9px!important;line-height:1.35}
-    .portal-tab-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;width:100%!important;max-width:none!important;overflow:visible!important;white-space:normal!important;background:transparent!important;padding:0!important;border-radius:0!important}
-    .portal-tab-row .tab-btn{display:flex!important;align-items:center!important;gap:12px!important;justify-content:flex-start!important;width:100%!important;min-height:44px!important;padding:10px 12px!important;border-radius:10px!important;text-align:left!important;font-size:12px!important;font-weight:600!important;color:#54656f!important;background:transparent!important;box-shadow:none!important}
-    .portal-tab-row .tab-btn:before{font-family:"Font Awesome 6 Free";font-weight:900;display:inline-flex;width:18px;justify-content:center;font-size:14px;color:#667781}
-    #btn-dashboard:before{content:"\f3fd"} #btn-booking:before{content:"\f274"} #btn-quotation:before{content:"\f571"} #btn-master:before{content:"\f0ad"} #btn-calendar:before{content:"\f073"}
-    .portal-tab-row .tab-btn.active-tab{background:var(--wa-pale)!important;color:var(--wa-deep)!important;font-weight:800!important;box-shadow:inset 3px 0 0 var(--wa-green)!important}
-    .portal-tab-row .tab-btn.active-tab:before{color:var(--wa-green)}
-    .portal-header-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;padding:12px 0 0!important;border-top:1px solid var(--wa-line)!important}
-    .portal-header-actions>div{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;width:100%!important}
-    .portal-header-actions button{justify-content:flex-start!important;width:100%!important;min-height:36px!important;padding:8px 10px!important;border-radius:9px!important;font-size:11px!important}
-    .mode-switch-wrap{justify-content:center!important;width:100%!important;box-sizing:border-box}
-    #sync-status{justify-content:center!important;min-height:24px}
-    body>main.no-print{margin:0 0 0 258px!important;width:calc(100% - 258px)!important;max-width:none!important;min-width:0!important;padding:22px 24px 30px!important;box-sizing:border-box!important}
-    .tab-content{min-width:0}
-    .tab-content>div,.tab-content>section{scroll-margin-top:18px}
-    #tab-dashboard>.bg-gradient-to-r{background:linear-gradient(115deg,#075e54,#128c7e)!important;border-radius:14px!important}
-    .tab-content .rounded-3xl{border-radius:14px}
-    @media(min-width:1100px){body>main.no-print{padding-left:30px!important;padding-right:30px!important}}
-    @media(max-width:760px){
-      body>header.no-print{position:sticky!important;top:0!important;left:auto!important;right:auto!important;width:100%!important;height:auto!important;max-height:none!important;border-right:0!important;border-bottom:1px solid var(--wa-line)!important;overflow:visible!important}
-      body>header.no-print>.max-w-7xl{height:auto!important;min-height:0!important;padding:9px 10px 8px!important;gap:8px!important}
-      .portal-header-top{gap:8px!important}
-      .portal-title-row{padding:0 2px 7px!important;gap:8px!important}
-      .portal-title-row>div:first-child{width:34px;height:34px;border-radius:10px!important}
-      .portal-brand-copy p:first-child{font-size:14px!important}
-      .portal-brand-copy p:last-child{font-size:8px!important}
-      .portal-tab-row{flex-direction:row!important;gap:4px!important;overflow-x:auto!important;scrollbar-width:none!important;padding:0 0 2px!important}
-      .portal-tab-row::-webkit-scrollbar{display:none}
-      .portal-tab-row .tab-btn{flex:0 0 auto!important;width:auto!important;min-height:36px!important;padding:7px 10px!important;font-size:10px!important;border-radius:9px!important;gap:6px!important}
-      .portal-tab-row .tab-btn:before{width:auto;font-size:11px}
-      .portal-header-actions{flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;padding-top:7px!important}
-      .portal-header-actions>div{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:5px!important;width:auto!important}
-      .portal-header-actions button{width:auto!important;min-height:30px!important;padding:6px 8px!important;font-size:9px!important}
-      .mode-switch-wrap{width:auto!important}
-      body>main.no-print{margin:0!important;width:100%!important;padding:12px 10px calc(18px + env(safe-area-inset-bottom))!important}
-      #toast{left:10px!important;right:10px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important}
-    }
-    @media(max-width:390px){.portal-header-actions button{font-size:8px!important;padding:5px 6px!important}.portal-tab-row .tab-btn{padding:6px 8px!important}}
-  </style>
-
-
-<style id="aanoristays-grouped-sidebar-style">
-:root{--portal-sidebar-width:270px;--portal-header-height:64px}
-.portal-topbar{height:var(--portal-header-height)}
-.portal-topbar-inner{height:var(--portal-header-height);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:0 16px}
-.portal-topbar-brand{display:none!important}
-.portal-topbar-logout{justify-self:end}
-.portal-sidebar{position:fixed;z-index:61;left:0;top:var(--portal-header-height);bottom:0;width:var(--portal-sidebar-width);max-width:88vw;background:#fff;border-right:1px solid #dbe2ea;overflow-y:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 28px rgba(15,23,42,.16)}
-body.portal-sidebar-open .portal-sidebar{transform:translateX(0)}
-.portal-menu-table{padding:12px 10px 24px}
-.portal-menu-group{display:block;margin:0 0 5px;border:1px solid #e1e7ef;border-radius:7px;overflow:hidden;background:#fff}
-.portal-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:11px 12px;font-size:12px;line-height:1.3;font-weight:750;color:#263449;background:#f5f7fa;transition:background .15s,color .15s}
-.portal-menu-heading:hover{background:#edf3fb;color:#174ea6}
-.portal-menu-heading i{font-size:10px;transition:transform .18s ease;color:#64748b}
-.portal-menu-group:not(.open) .portal-menu-heading i{transform:rotate(-90deg)}
-.portal-menu-subitems{min-width:0;display:flex;flex-direction:column;padding:3px 0 5px;background:#fff}
-.portal-menu-group:not(.open) .portal-menu-subitems{display:none}
-.portal-subitem{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:8px 12px 8px 25px;text-align:left;font-size:11px;line-height:1.3;color:#334155;background:#fff;transition:background .15s,color .15s}
-.portal-subitem i{width:14px;text-align:center;color:#64748b;font-size:10px;flex:none}
-.portal-subitem:hover{background:#f1f5f9;color:#0f172a}
-.portal-subitem.active-tab{background:#e8f0ff!important;color:#174ea6!important;font-weight:800;box-shadow:inset 3px 0 #2563eb}
-.portal-subitem.active-tab i{color:#2563eb}
-.portal-sync-card{padding:8px 12px 8px 25px;background:#fff}
-.portal-sidebar-backdrop{display:none;position:fixed;inset:var(--portal-header-height) 0 0;background:rgba(15,23,42,.22);z-index:60}
-.portal-sidebar-backdrop.visible{display:block}
-body.portal-sidebar-open main{margin-left:0!important;margin-right:0!important;max-width:none!important;width:100%!important}
-main{box-sizing:border-box;max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
-body{min-height:100vh;min-height:100dvh}
-@media(max-width:767px){
- .portal-topbar-inner{grid-template-columns:1fr 1fr;padding:0 9px}
- .portal-sidebar{width:min(88vw,300px)}
-}
-</style>
-
 </head>
 <body class="text-slate-800 font-sans min-h-screen flex flex-col relative antialiased text-xs" onclick="closeCommentBox()">
 
@@ -699,57 +612,61 @@ body{min-height:100vh;min-height:100dvh}
     <div id="comm-booking-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
   </div>
 
-  <!-- Aanoristays grouped navigation: collapsible two-column menu -->
-  <header class="portal-topbar bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-900 sticky top-0 z-50 no-print">
-    <div class="portal-topbar-inner">
-      <button type="button" id="portal-menu-toggle" onclick="togglePortalSidebar()" aria-label="Open navigation menu" aria-expanded="false" class="w-10 h-10 rounded-xl hover:bg-slate-100 text-slate-700 flex items-center justify-center text-lg justify-self-start">
-        <i class="fa-solid fa-bars"></i>
-      </button>
-      <button onclick="logoutUser()" title="Logout" aria-label="Logout" class="portal-topbar-logout w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center text-lg"><i class="fa-solid fa-power-off"></i></button>
-    </div>
-  </header>
+  <!-- Header Navigation -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/60 text-slate-900 sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-col items-stretch gap-2.5">
+      <div class="portal-header-top flex flex-col items-stretch gap-2 w-full">
+      <div class="portal-title-row flex items-center justify-start w-full space-x-2.5">
+        <div class="bg-blue-600 p-2 rounded-2xl text-white shadow-sm">
+          <i class="fa-solid fa-hotel text-sm"></i>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-500 mt-0.5">Management &amp; Booking Control System</p>
+        </div>
+      </div>
+      
+      <!-- One UI Pill Navigation -->
+      <nav class="portal-tab-row flex flex-nowrap items-center justify-start sm:justify-center gap-1 bg-slate-100 p-1 rounded-full text-[11px] font-medium w-full overflow-x-auto">
+        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn px-3 py-1 rounded-full transition-all active-tab bg-white text-blue-600 shadow-sm font-bold">Dashboard</button>
+        <button onclick="switchTab('booking')" id="btn-booking" class="tab-btn px-3 py-1 rounded-full transition-all text-slate-600 hover:text-slate-900">Booking Details</button>
+        <button onclick="switchTab('quotation')" id="btn-quotation" class="tab-btn px-3 py-1 rounded-full transition-all text-slate-600 hover:text-slate-900">Quotation</button>
+        <button onclick="switchTab('master')" id="btn-master" class="tab-btn px-3 py-1 rounded-full transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1">
+          <i class="fa-solid fa-lock text-[9px] text-amber-500"></i> Master Data
+        </button>
+        <button onclick="switchTab('calendar')" id="btn-calendar" class="tab-btn px-3 py-1 rounded-full transition-all text-slate-600 hover:text-slate-900">Calendar</button>
+      </nav>
+      </div>
 
-  <div id="portal-sidebar-backdrop" class="portal-sidebar-backdrop no-print" onclick="togglePortalSidebar(false)"></div>
-  <aside id="portal-sidebar" class="portal-sidebar no-print" aria-label="Portal navigation">
-    <div class="portal-menu-table">
-      <section class="portal-menu-group open" data-menu-group="dashboard">
-        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('dashboard')" aria-expanded="true"><span>Dashboard</span><i class="fa-solid fa-chevron-down"></i></button>
-        <div class="portal-menu-subitems" id="portal-submenu-dashboard"><button id="btn-dashboard" class="tab-btn portal-subitem active-tab" onclick="switchTab('dashboard')"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></button></div>
-      </section>
-      <section class="portal-menu-group" data-menu-group="reservation">
-        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('reservation')" aria-expanded="false"><span>Reservation</span><i class="fa-solid fa-chevron-down"></i></button>
-        <div class="portal-menu-subitems" id="portal-submenu-reservation">
-          <button id="btn-booking" class="tab-btn portal-subitem" onclick="switchTab('booking')"><i class="fa-solid fa-calendar-check"></i><span>Booking Details</span></button>
-          <button id="btn-quotation" class="tab-btn portal-subitem" onclick="switchTab('quotation')"><i class="fa-solid fa-file-invoice-dollar"></i><span>Quotation</span></button>
-          <button id="btn-calendar" class="tab-btn portal-subitem" onclick="switchTab('calendar')"><i class="fa-solid fa-calendar-days"></i><span>Calendar</span></button>
+      <!-- Compact second row: mode indicator and all portal action buttons -->
+      <div class="portal-header-actions flex flex-wrap items-center justify-center gap-2 w-full border-t border-slate-100 pt-2">
+      <!-- Offline-first controls -->
+      <div class="flex flex-wrap items-center justify-center gap-1.5 text-[10px]">
+        <div class="mode-switch-wrap" role="group" aria-label="Storage mode">
+          <span id="mode-label-offline" class="mode-switch-label active">OFFLINE</span>
+          <label class="mode-switch" title="Move the switch right for Online mode and Google Server live sync">
+            <input id="offline-mode-toggle" type="checkbox" aria-label="Switch between Offline and Online mode" onchange="setOfflineMode(!this.checked)">
+            <span class="mode-switch-track" aria-hidden="true"></span>
+          </label>
+          <span id="mode-label-online" class="mode-switch-label">ONLINE</span>
         </div>
-      </section>
-      <section class="portal-menu-group" data-menu-group="administration">
-        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('administration')" aria-expanded="false"><span>Administration</span><i class="fa-solid fa-chevron-down"></i></button>
-        <div class="portal-menu-subitems" id="portal-submenu-administration"><button id="btn-master" class="tab-btn portal-subitem" onclick="switchTab('master')"><i class="fa-solid fa-lock"></i><span>Master Data</span></button></div>
-      </section>
-      <section class="portal-menu-group" data-menu-group="actions">
-        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('actions')" aria-expanded="false"><span>Action Button</span><i class="fa-solid fa-chevron-down"></i></button>
-        <div class="portal-menu-subitems" id="portal-submenu-actions">
-          <button type="button" class="portal-subitem" onclick="openAlertModal();togglePortalSidebar(false)"><i class="fa-solid fa-bell"></i><span>Alert</span><span id="alert-badge" class="hidden ml-auto bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">0</span></button>
-          <button type="button" class="portal-subitem" onclick="saveChanges();togglePortalSidebar(false)"><i class="fa-solid fa-floppy-disk"></i><span>GSave</span></button>
-          <button type="button" class="portal-subitem" onclick="requestDataWipe();togglePortalSidebar(false)"><i class="fa-solid fa-trash-can"></i><span>Wipe Data</span></button>
-          <button type="button" class="portal-subitem" onclick="showExportChoices();togglePortalSidebar(false)"><i class="fa-solid fa-file-export"></i><span>Export</span></button>
-        </div>
-      </section>
-      <section class="portal-menu-group" data-menu-group="mode">
-        <button type="button" class="portal-menu-heading" onclick="togglePortalMenu('mode')" aria-expanded="false"><span>Mode</span><i class="fa-solid fa-chevron-down"></i></button>
-        <div class="portal-menu-subitems" id="portal-submenu-mode">
-          <div class="portal-sync-card">
-            <div class="flex items-center justify-between gap-2"><span id="mode-label-offline" class="mode-switch-label active">OFFLINE</span><label class="mode-switch" title="Switch to Online mode and Google Server live sync"><input id="offline-mode-toggle" type="checkbox" aria-label="Switch between Offline and Online mode" onchange="setOfflineMode(!this.checked);togglePortalSidebar(false)"><span class="mode-switch-track" aria-hidden="true"></span></label><span id="mode-label-online" class="mode-switch-label">ONLINE</span></div>
-            <span id="sync-transfer" class="hidden inline-flex items-center gap-1 mt-2 rounded-lg bg-blue-50 border border-blue-100 px-2 py-1 text-blue-700 font-bold text-[10px]" aria-live="polite"><i id="sync-transfer-icon" class="fa-solid fa-cloud-arrow-up"></i><span id="sync-transfer-label">Uploading 0%</span></span>
-            <span id="sync-status" class="inline-flex items-center gap-1 mt-2 text-slate-500 font-semibold text-[10px]" aria-live="polite"><i class="fa-solid fa-cloud-arrow-down"></i> Offline ready</span>
-          </div>
-        </div>
-      </section>
-    </div>
-  </aside>
+        <span id="sync-transfer" class="hidden inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-100 px-2 py-1 text-blue-700 font-bold whitespace-nowrap" aria-live="polite"><i id="sync-transfer-icon" class="fa-solid fa-cloud-arrow-up"></i><span id="sync-transfer-label">Uploading 0%</span></span>
+        <span id="sync-status" class="inline-flex items-center gap-1 text-slate-500 font-semibold" aria-live="polite"><i class="fa-solid fa-cloud-arrow-down"></i> Offline ready</span>
+      </div>
+      </div>
 
+      <!-- Third row: portal action buttons, kept separate from storage/sync controls. -->
+      <div class="portal-header-actions flex flex-wrap items-center justify-start gap-2 w-full border-t border-slate-100 pt-2">
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="openAlertModal()" title="View Alerts" class="relative bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
+          <i class="fa-solid fa-bell text-[10px]"></i> Alerts
+          <span id="alert-badge" class="hidden absolute -top-1 -right-1 bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full border border-white animate-bounce">0</span>
+        </button>
+        <!-- Save Button -->
+        <button onclick="saveChanges()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
+          <i class="fa-solid fa-floppy-disk text-[10px]"></i> GSave
+        </button>
+        
         <div id="wipe-layer-1-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
           <div class="bg-white rounded-3xl shadow-2xl border border-rose-100 max-w-sm w-full p-6 text-center space-y-4">
             <div class="bg-rose-100 text-rose-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto text-3xl shadow-sm">
@@ -765,6 +682,7 @@ body{min-height:100vh;min-height:100dvh}
             </div>
           </div>
         </div>
+
         <div id="wipe-layer-2-modal" class="hidden fixed inset-0 z-[70] bg-rose-900/80 backdrop-blur-md flex items-center justify-center p-4 no-print">
           <div class="bg-black rounded-3xl shadow-2xl border border-rose-600 max-w-sm w-full p-6 text-center space-y-4">
             <div class="text-rose-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto text-4xl animate-pulse">
@@ -780,6 +698,21 @@ body{min-height:100vh;min-height:100dvh}
             </div>
           </div>
         </div>
+
+        <button onclick="requestDataWipe()" class="bg-rose-600 hover:bg-rose-700 text-white border border-rose-800 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition shadow-sm">
+          <i class="fa-solid fa-skull-crossbones text-[8px]"></i> Wipe Data
+        </button>
+
+        <button onclick="showExportChoices()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
+          <i class="fa-solid fa-file-excel text-[10px]"></i> Export
+        </button>
+        <button onclick="logoutUser()" title="Logout" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
+          <i class="fa-solid fa-right-from-bracket text-[10px]"></i> Logout
+        </button>
+      </div>
+      </div>
+    </div>
+  </header>
 
   <div id="offline-sync-modal" class="hidden fixed inset-0 z-[140] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl shadow-2xl border border-blue-100 max-w-sm w-full p-5 text-center space-y-3">
@@ -1996,11 +1929,6 @@ function checkBirthdayTrigger() {
       if (path.endsWith('/homestay-booking-portal')) return 'HOMESTAY';
       if (path.endsWith('/test')) return 'TEST';
       if (path.endsWith('/new')) return 'NEW';
-      // Native Capacitor builds open at a local WebView root (usually / or
-      // /index.html), not at a named GitHub Pages route. This Android package
-      // is configured for the NEW portal's separate authentication/data scope.
-      const isNativeLocal = (location.hostname === 'localhost' || location.protocol === 'capacitor:' || location.protocol === 'file:');
-      if (isNativeLocal && (path === '' || path === '/' || path === '/index.html')) return 'NEW';
       throw new Error('Unknown portal path. Open this application from its approved GitHub Pages link.');
     })();
     const PORTAL_STORAGE_PREFIX = 'business-portal:' + PORTAL_KEY + ':';
@@ -3668,24 +3596,6 @@ function checkBirthdayTrigger() {
       calculateModalBilling();
     }
 
-    window.addEventListener('DOMContentLoaded',()=>togglePortalSidebar(false));
-    function togglePortalSidebar(force) {
-      const shouldOpen = typeof force === 'boolean' ? force : !document.body.classList.contains('portal-sidebar-open');
-      document.body.classList.toggle('portal-sidebar-open', shouldOpen);
-      const backdrop=document.getElementById('portal-sidebar-backdrop');
-      if(backdrop)backdrop.classList.toggle('visible',shouldOpen);
-      const toggle=document.getElementById('portal-menu-toggle');
-      if(toggle){toggle.setAttribute('aria-expanded',String(shouldOpen));toggle.setAttribute('aria-label',shouldOpen?'Close navigation menu':'Open navigation menu');}
-    }
-    function togglePortalMenu(group) {
-      const section=document.querySelector('[data-menu-group="'+group+'"]');
-      if(!section)return;
-      const open=section.classList.toggle('open');
-      const button=section.querySelector('.portal-menu-heading');
-      if(button)button.setAttribute('aria-expanded',String(open));
-    }
-    window.addEventListener('resize',()=>{const backdrop=document.getElementById('portal-sidebar-backdrop');if(backdrop)backdrop.classList.toggle('visible',document.body.classList.contains('portal-sidebar-open'));});
-
     function switchTab(tabId) {
       if (tabId === 'master' && !isMasterUnlocked) {
         openMasterAuthModal();
@@ -3710,7 +3620,6 @@ function checkBirthdayTrigger() {
         handleDashboardYearChange(defaultAppYear);
       }
       if (tabId === 'quotation') renderQuotations();
-      togglePortalSidebar(false);
     }
 
     function selectDashboardYear(year) {
@@ -4906,10 +4815,7 @@ function updateDashboardCards() {
       </div>`;
       document.body.appendChild(preview);
       const frame=document.getElementById('quotation-preview-frame');
-      const htmlDocument=`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeRemarkHtml(filename)}</title><style>html,body{margin:0;padding:0;background:#fff}body{width:190mm;margin:0 auto}@media screen and (max-width:700px){body{width:100%;overflow-x:auto}}@page{size:A4;margin:0}@media print{html,body{width:190mm;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.qpdf{break-inside:avoid}}</style></head><body>${pdfRoot.innerHTML}
-
-
-</body></html>`;
+      const htmlDocument=`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeRemarkHtml(filename)}</title><style>html,body{margin:0;padding:0;background:#fff}body{width:190mm;margin:0 auto}@media screen and (max-width:700px){body{width:100%;overflow-x:auto}}@page{size:A4;margin:0}@media print{html,body{width:190mm;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.qpdf{break-inside:avoid}}</style></head><body>${pdfRoot.innerHTML}</body></html>`;
       const previewUrl=URL.createObjectURL(new Blob([htmlDocument],{type:'text/html;charset=utf-8'}));
       frame.src=previewUrl;
       const printQuotation=(saveAsPdf=false)=>{try{const w=frame&&frame.contentWindow;if(w){try{w.document.title=filename.replace(/\.pdf$/i,'');}catch(e){}w.focus();w.print();}else{frame.src=previewUrl;setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print();}catch(e){console.warn('Quotation print unavailable',e);}},250);}}catch(err){console.warn('Quotation print unavailable',err);alert('Unable to open the print dialog. Please try again.');}};
@@ -6536,78 +6442,5 @@ if (foodTotalInput) foodTotalInput.value = foodTotalCharge;
       if (box) box.classList.add('hidden');
     }
   </script>
-
-  <!-- Collapsible navigation groups: preserves the original tab buttons and switchTab logic. -->
-  <style id="aanaristays-dropdown-navigation">
-    .portal-tab-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;overflow:visible!important;white-space:normal!important;background:transparent!important;padding:0!important;border-radius:0!important}
-    .portal-tab-row>.tab-btn{width:100%!important;min-height:43px!important;justify-content:flex-start!important;text-align:left!important;border-radius:10px!important;padding:10px 12px!important;background:transparent!important;color:#54656f!important;box-shadow:none!important;font-size:12px!important;font-weight:650!important}
-    .portal-tab-row>.tab-btn:before{font-family:"Font Awesome 6 Free";font-weight:900;display:inline-flex;width:19px;justify-content:center;font-size:14px;color:#667781}
-    #btn-dashboard:before{content:"\f3fd"}
-    .aa-nav-dropdown{border:1px solid #e8edf1;border-radius:11px;background:#fff;overflow:hidden}
-    .aa-nav-dropdown>summary{list-style:none;display:flex;align-items:center;gap:11px;min-height:43px;padding:10px 12px;cursor:pointer;color:#42515c;font-size:12px;font-weight:700;user-select:none}
-    .aa-nav-dropdown>summary::-webkit-details-marker{display:none}
-    .aa-nav-dropdown>summary:before{font-family:"Font Awesome 6 Free";font-weight:900;display:inline-flex;width:19px;justify-content:center;color:#667781;font-size:14px}
-    .aa-nav-dropdown[data-group="reservations"]>summary:before{content:"\f02d"}
-    .aa-nav-dropdown[data-group="administration"]>summary:before{content:"\f013"}
-    .aa-nav-dropdown>summary:after{content:"\f107";font-family:"Font Awesome 6 Free";font-weight:900;margin-left:auto;color:#82909a;transition:transform .18s ease}
-    .aa-nav-dropdown[open]>summary:after{transform:rotate(180deg)}
-    .aa-nav-children{padding:2px 7px 8px 16px;display:flex;flex-direction:column;gap:3px}
-    .aa-nav-children .tab-btn{width:100%!important;min-height:38px!important;justify-content:flex-start!important;text-align:left!important;padding:8px 10px 8px 13px!important;border-radius:8px!important;background:transparent!important;color:#60717c!important;box-shadow:none!important;font-size:11px!important;font-weight:600!important}
-    .aa-nav-children .tab-btn:before{font-family:"Font Awesome 6 Free";font-weight:900;display:inline-flex;width:18px;justify-content:center;color:#82909a}
-    #btn-booking:before{content:"\f274"} #btn-quotation:before{content:"\f571"} #btn-calendar:before{content:"\f073"} #btn-master:before{content:"\f0ad"}
-    .portal-tab-row .tab-btn.active-tab{background:#e7f7f2!important;color:#075e54!important;font-weight:800!important;box-shadow:inset 3px 0 0 #00a884!important}
-    .portal-tab-row .tab-btn.active-tab:before{color:#008f72!important}
-    .aa-nav-dropdown.has-active>summary{color:#075e54;background:#f1faf7}
-    @media(max-width:760px){
-      .portal-tab-row{display:flex!important;flex-direction:column!important;gap:5px!important;max-height:42vh;overflow-y:auto!important;padding:2px 0!important}
-      .portal-tab-row>.tab-btn,.aa-nav-dropdown>summary{min-height:39px!important;padding:8px 10px!important}
-      .aa-nav-children .tab-btn{min-height:35px!important}
-      .aa-nav-dropdown{flex:0 0 auto}
-    }
-  </style>
-  <script id="aanaristays-dropdown-navigation-script">
-  (function(){
-    function buildDropdownNavigation(){
-      var nav=document.querySelector('.portal-tab-row');
-      if(!nav || nav.dataset.dropdownReady==='1') return;
-      var dashboard=document.getElementById('btn-dashboard');
-      var booking=document.getElementById('btn-booking');
-      var quotation=document.getElementById('btn-quotation');
-      var master=document.getElementById('btn-master');
-      var calendar=document.getElementById('btn-calendar');
-      if(!dashboard||!booking||!quotation||!master||!calendar) return;
-      nav.dataset.dropdownReady='1';
-      var reservations=document.createElement('details');
-      reservations.className='aa-nav-dropdown'; reservations.dataset.group='reservations';
-      reservations.innerHTML='<summary>Reservations</summary><div class="aa-nav-children"></div>';
-      var administration=document.createElement('details');
-      administration.className='aa-nav-dropdown'; administration.dataset.group='administration';
-      administration.innerHTML='<summary>Administration</summary><div class="aa-nav-children"></div>';
-      nav.appendChild(dashboard);
-      nav.appendChild(reservations);
-      nav.appendChild(administration);
-      reservations.querySelector('.aa-nav-children').append(booking,quotation,calendar);
-      administration.querySelector('.aa-nav-children').append(master);
-      function syncActive(){
-        [reservations,administration].forEach(function(group){
-          var active=!!group.querySelector('.tab-btn.active-tab');
-          group.classList.toggle('has-active',active);
-          if(active) group.open=true;
-        });
-      }
-      nav.querySelectorAll('.tab-btn').forEach(function(button){
-        button.addEventListener('click',function(){
-          window.setTimeout(syncActive,0);
-          var parent=button.closest('.aa-nav-dropdown');
-          if(parent) parent.open=true;
-        });
-      });
-      syncActive();
-    }
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',buildDropdownNavigation);
-    else buildDropdownNavigation();
-  })();
-  </script>
-
 </body>
 </html>

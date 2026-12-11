@@ -15,12 +15,13 @@ jobs:
 
       - name: Extract app source archive
         run: |
-          if [ ! -f Aanaristays_Android_Build_Source_Updated_Dec11_v3.zip ]; then
-            echo 'Missing Aanaristays_Android_Build_Source_Updated_Dec11_v3.zip in repository root.'
+          ARCHIVE="Aanaristays Android Build zip source file.zip"
+          if [ ! -f "$ARCHIVE" ]; then
+            echo "Missing $ARCHIVE in repository root."
             exit 1
           fi
           mkdir -p app-source
-          unzip -q Aanaristays_Android_Build_Source_Updated_Dec11_v3.zip -d app-source
+          unzip -q "$ARCHIVE" -d app-source
           APP_DIR=app-source
           if [ ! -f "$APP_DIR/package.json" ]; then
             echo 'package.json is missing from the source archive.'
@@ -46,6 +47,25 @@ jobs:
           npm run build:plugins
           npx cap add android
           npx cap sync android
+
+      - name: Require Android 9 (API 28) or newer
+        run: |
+          VARIABLES="$APP_DIR/android/variables.gradle"
+          if [ ! -f "$VARIABLES" ]; then
+            echo "Capacitor variables.gradle not found: $VARIABLES"
+            exit 1
+          fi
+          python3 - "$VARIABLES" <<'PYCODE'
+          import pathlib, re, sys
+          p = pathlib.Path(sys.argv[1])
+          s = p.read_text()
+          if re.search(r'minSdkVersion\s*=\s*\d+', s):
+              s = re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 28', s, count=1)
+          else:
+              raise SystemExit('Could not safely locate minSdkVersion in variables.gradle')
+          p.write_text(s)
+          print('Configured minSdkVersion = 28 (Android 9).')
+          PYCODE
 
       - name: Generate Android launcher icons
         run: |

@@ -13,10 +13,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Aanaristays Android Build zip source file
+      - name: Extract updated Aanaristays Android source archive
         shell: bash
         run: |
-          ZIP_FILE="Aanaristays Android Build zip source file.zip"
+          ZIP_FILE="Aanaristays-Android-Source-Updated.zip"
           if [ ! -f "$ZIP_FILE" ]; then
             echo "Missing $ZIP_FILE in repository root."
             exit 1

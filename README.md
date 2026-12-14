@@ -361,6 +361,7 @@
         <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-bold py-2.5 rounded-2xl shadow-sm transition text-xs flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-right-to-bracket"></i> Login
         </button>
+        <button type="button" onclick="openPasswordResetModal()" class="w-full text-blue-600 hover:text-blue-800 font-semibold py-1.5 text-[11px]">Forgot / Reset Password?</button>
         <button type="button" onclick="openAdminSessionReleaseModal()" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold py-2 rounded-2xl transition text-[11px] flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-user-shield"></i> Administrator · Release Active Login
         </button>
@@ -368,6 +369,20 @@
     </div>
   </div>
 
+
+  <!-- PASSWORD RESET MODAL -->
+  <div id="password-reset-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-sm w-full p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3"><div><h3 class="text-sm font-bold text-slate-900">Reset Portal Password</h3><p class="text-[10px] text-slate-500">Verified by Google Apps Script</p></div><button type="button" onclick="closePasswordResetModal()" class="text-slate-400 text-lg">×</button></div>
+      <div><label class="block text-[10px] font-semibold text-slate-700 mb-1">User ID</label><input id="password-reset-userid" type="text" autocomplete="username" placeholder="Enter User ID" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs"/></div>
+      <div><label class="block text-[10px] font-semibold text-slate-700 mb-1">Administrator Recovery Password</label><input id="password-reset-admin" type="password" autocomplete="off" placeholder="Enter administrator recovery password" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs"/></div>
+      <div><label class="block text-[10px] font-semibold text-slate-700 mb-1">New Password</label><input id="password-reset-new" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs"/></div>
+      <div><label class="block text-[10px] font-semibold text-slate-700 mb-1">Confirm New Password</label><input id="password-reset-confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter new password" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs"/></div>
+      <div id="password-reset-error" class="hidden bg-rose-50 border border-rose-100 text-rose-600 text-[10px] p-2 rounded-xl"></div>
+      <div class="flex gap-2"><button type="button" onclick="closePasswordResetModal()" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-2 rounded-xl text-[11px]">Cancel</button><button id="password-reset-submit" type="button" onclick="submitPortalPasswordReset()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-[11px]">Reset Password</button></div>
+      <p class="text-[9px] text-slate-400">An administrator recovery password is required. Configure PORTAL_ADMIN_RELEASE_PASSWORD in Apps Script project properties.</p>
+    </div>
+  </div>
 
   <!-- LOGIN BUFFERING OVERLAY -->
   <div id="login-loading-overlay" class="hidden fixed inset-0 z-[95] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="status" aria-live="polite" aria-label="Logging in">
@@ -2659,6 +2674,39 @@ function checkBirthdayTrigger() {
         if (spinner) spinner.classList.add('hidden');
         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Login'; }
       }
+    }
+
+    function openPasswordResetModal(){
+      ['password-reset-userid','password-reset-admin','password-reset-new','password-reset-confirm'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+      const error=document.getElementById('password-reset-error');if(error){error.textContent='';error.classList.add('hidden');}
+      const loginUser=document.getElementById('login-userid')?.value.trim()||'';
+      if(loginUser)document.getElementById('password-reset-userid').value=loginUser;
+      document.getElementById('password-reset-modal')?.classList.remove('hidden');
+    }
+    function closePasswordResetModal(){document.getElementById('password-reset-modal')?.classList.add('hidden');}
+    async function submitPortalPasswordReset(){
+      const userId=document.getElementById('password-reset-userid')?.value.trim()||'';
+      const adminPassword=document.getElementById('password-reset-admin')?.value||'';
+      const newPassword=document.getElementById('password-reset-new')?.value||'';
+      const confirmPassword=document.getElementById('password-reset-confirm')?.value||'';
+      const error=document.getElementById('password-reset-error');
+      const button=document.getElementById('password-reset-submit');
+      const showError=message=>{if(error){error.textContent=message;error.classList.remove('hidden');}};
+      if(!userId||!adminPassword||!newPassword||!confirmPassword){showError('Please complete all fields.');return;}
+      if(newPassword.length<8){showError('New password must contain at least 8 characters.');return;}
+      if(newPassword!==confirmPassword){showError('New password and confirmation do not match.');return;}
+      if(!navigator.onLine){showError('Internet connection is required to reset the password.');return;}
+      if(button){button.disabled=true;button.textContent='Resetting…';}
+      if(error)error.classList.add('hidden');
+      try{
+        const result=await postToGoogleServer({action:'resetPortalPassword',userId:userId,adminUser:'Admin',adminPassword:adminPassword,newPassword:newPassword});
+        if(!result||result.status!=='success')throw new Error(result?.message||'Password reset failed.');
+        closePasswordResetModal();
+        const loginId=document.getElementById('login-userid');if(loginId)loginId.value=userId;
+        const loginPass=document.getElementById('login-password');if(loginPass)loginPass.value='';
+        const loginError=document.getElementById('login-error');if(loginError){loginError.textContent='Password reset successfully. Please log in with your new password.';loginError.classList.remove('hidden');}
+      }catch(err){showError(err.message||'Password reset failed.');}
+      finally{if(button){button.disabled=false;button.textContent='Reset Password';}}
     }
 
     function openAdminSessionReleaseModal(){
@@ -6305,6 +6353,7 @@ if (foodTotalInput) foodTotalInput.value = foodTotalCharge;
           const dateStr = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
           
           const matchingBookings = state.bookings.filter(b => {
+            if (isInactiveBooking(b)) return false;
             if (!b.checkIn || !b.checkOut) return false;
             if (!isRoomInMaster(b.roomNo)) return false;
 
@@ -6353,12 +6402,11 @@ if (foodTotalInput) foodTotalInput.value = foodTotalCharge;
           cell.innerHTML = `<span class="relative z-10">${day}</span>`;
           if (isHouseFull) cell.title = 'Housefull — all rooms are booked';
           else if (isBooked) cell.title = 'Booking date';
-          if (isBooked) {
-            cell.onclick = (e) => {
-              e.stopPropagation();
-              showExcelCommentBox(e, dateStr, matchingBookings);
-            };
-          }
+          cell.title = isBooked ? 'View bookings for this date' : 'View selected date';
+          cell.onclick = (e) => {
+            e.stopPropagation();
+            showExcelCommentBox(e, dateStr, matchingBookings);
+          };
 
           grid.appendChild(cell);
         }
@@ -6375,10 +6423,12 @@ if (foodTotalInput) foodTotalInput.value = foodTotalCharge;
 
       dateHeader.innerText = formatDate(dateStr);
       listContainer.innerHTML = '';
-
+      const activeBookings = (bookings || []).filter(b => !isInactiveBooking(b));
+      if (!activeBookings.length) {
+        listContainer.innerHTML = '<div class="text-[10px] text-slate-300 text-center py-4">No active booking details for this date.</div>';
+      }
       const now = new Date().getTime();
-
-      bookings.forEach(b => {
+      activeBookings.forEach(b => {
         const item = document.createElement('div');
         item.className = "bg-slate-800 p-2.5 rounded-2xl border border-slate-700 space-y-1 hover:border-blue-400 transition cursor-pointer";
         item.onclick = () => {
@@ -6422,19 +6472,18 @@ if (foodTotalInput) foodTotalInput.value = foodTotalCharge;
         listContainer.appendChild(item);
       });
 
-      const rect = e.target.getBoundingClientRect();
+      const rect = e.currentTarget.getBoundingClientRect();
       const scrollY = window.scrollY || window.pageYOffset;
       const scrollX = window.scrollX || window.pageXOffset;
-
-      box.style.top = `${rect.bottom + scrollY + 5}px`;
-      
-      let leftPos = rect.left + scrollX - 20;
-      if (leftPos + 260 > window.innerWidth) {
-        leftPos = window.innerWidth - 270;
-      }
-      box.style.left = `${Math.max(10, leftPos)}px`;
-
       box.classList.remove('hidden');
+      const boxRect = box.getBoundingClientRect();
+      const margin = 10;
+      let leftPos = rect.left + scrollX - 20;
+      let topPos = rect.bottom + scrollY + 6;
+      if (leftPos + boxRect.width > window.innerWidth + scrollX - margin) leftPos = window.innerWidth + scrollX - boxRect.width - margin;
+      if (topPos + boxRect.height > window.innerHeight + scrollY - margin) topPos = rect.top + scrollY - boxRect.height - 6;
+      box.style.left = `${Math.max(scrollX + margin, leftPos)}px`;
+      box.style.top = `${Math.max(scrollY + margin, topPos)}px`;
     }
 
     function closeCommentBox() {

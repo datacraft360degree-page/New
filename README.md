@@ -3305,7 +3305,7 @@ function checkBirthdayTrigger() {
       // Frequent local-only checkpoints protect against crashes, power loss and forced OS restarts.
       setInterval(()=>{if(isLoggedIn)writeOfflineSnapshot(offlineMode).catch(console.error);},15000);
       // Network restoration never initiates a cloud sync; the user must switch ONLINE manually.
-      window.addEventListener('online',()=>{if(isLoggedIn){updateSyncIndicator('offline','Internet available · awaiting sync choice');if(hasDeferredLocalChanges())showDeferredOnlinePrompt();}});
+      window.addEventListener('online',()=>{if(isLoggedIn){updateSyncIndicator('syncing','Internet restored · synchronising');setTimeout(()=>{if(isLoggedIn&&!isSyncing){setOfflineMode(false).then(ok=>{if(!ok)updateSyncIndicator('error','Sync failed · local data retained');});}},1200);}});
       window.addEventListener('offline',()=>{offlineMode=true;localStorage.setItem(OFFLINE_MODE_KEY,'true');updateModeSwitchUI();updateSyncIndicator('error','Internet unavailable · local save active');writeOfflineSnapshot().catch(console.error);});
       window.addEventListener('pagehide',()=>{if(isLoggedIn)writeOfflineSnapshot(false).catch(console.warn);});
       document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&isLoggedIn)writeOfflineSnapshot().catch(console.error);});
@@ -6542,6 +6542,42 @@ if (foodTotalInput) foodTotalInput.value = foodTotalCharge;
       await refreshSubscriptionStatus();
     }
     function closeSubscriptionModal(){document.getElementById('subscription-modal')?.classList.add('hidden');}
+    function showUPIAppChooser(upiParams){
+      let chooser=document.getElementById('upi-app-chooser');
+      if(!chooser){
+        chooser=document.createElement('div');chooser.id='upi-app-chooser';
+        chooser.className='fixed inset-0 z-[240] bg-slate-950/75 flex items-center justify-center p-4 no-print';
+        chooser.innerHTML=`<div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-3"><div class="flex items-center justify-between"><h3 class="font-black text-slate-900">Choose payment app</h3><button type="button" id="upi-app-close" class="text-2xl text-slate-500">×</button></div><p class="text-xs text-slate-600">Select an installed UPI app. Preferred order is Google Pay, PhonePe, BHIM, Amazon Pay, then Paytm.</p><div id="upi-app-list" class="space-y-2"></div><p class="text-[10px] text-slate-500">If an app is not installed or does not open, return here and choose the next app.</p></div>`;
+        document.body.appendChild(chooser);
+        chooser.querySelector('#upi-app-close').addEventListener('click',()=>chooser.remove());
+      }
+      const apps=[
+        {name:'Google Pay',pkg:'com.google.android.apps.nbu.paisa.user'},
+        {name:'PhonePe',pkg:'com.phonepe.app'},
+        {name:'BHIM',pkg:'in.org.npci.upiapp'},
+        {name:'Amazon Pay',pkg:'in.amazon.mShop.android.shopping'},
+        {name:'Paytm',pkg:'net.one97.paytm'}
+      ];
+      const list=chooser.querySelector('#upi-app-list');list.innerHTML='';
+      apps.forEach((app,index)=>{
+        const button=document.createElement('button');button.type='button';
+        button.className='w-full flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-left font-bold text-sm text-slate-800 hover:bg-slate-50';
+        button.innerHTML='<span>'+(index+1)+'. '+app.name+'</span><span class="text-xs text-blue-700">Open</span>';
+        button.addEventListener('click',()=>launchUPIApp(app,upiParams));list.appendChild(button);
+      });
+      chooser.classList.remove('hidden');
+    }
+    function launchUPIApp(app,upiParams){
+      const query=new URLSearchParams(upiParams).toString();
+      const isAndroid=/Android/i.test(navigator.userAgent);
+      if(isAndroid){
+        // Android intent targets only the selected app; if absent, user can return and select the next app.
+        window.location.href='intent://pay?'+query+'#Intent;scheme=upi;package='+app.pkg+';end';
+      }else{
+        // On non-Android devices use the standard UPI URI supported by the device.
+        window.location.href='upi://pay?'+query;
+      }
+    }
     async function startSubscriptionPayment(plan){
       const button=document.getElementById(plan==='MONTHLY'?'subscription-monthly-pay':'subscription-lifetime-pay');
       const message=document.getElementById('subscription-message');
@@ -6551,10 +6587,10 @@ if (foodTotalInput) foodTotalInput.value = foodTotalCharge;
         const result=await postToGoogleServer({action:'requestSubscriptionPayment',plan:plan,sessionId:getServerSessionId()});
         if(!result||result.status!=='success')throw new Error(result&&result.message?result.message:'Could not create payment request.');
         const amount=Number(result.amount);
-        const note=encodeURIComponent('Aanaristays '+plan+' subscription '+result.requestId);
-        const upi='upi://pay?pa='+encodeURIComponent(result.upiId||'kapil98.ram@okaxis')+'&pn='+encodeURIComponent('Aanaristays')+'&am='+encodeURIComponent(amount.toFixed(2))+'&cu=INR&tn='+note;
-        if(message){message.textContent='Payment request created. Your payment app will open. After paying, return to Aanaristays and use Refresh Status. Admin verification deadline: '+new Date(result.deadline).toLocaleString()+'.';message.classList.remove('hidden');}
-        window.location.href=upi;
+        if(!Number.isFinite(amount)||amount<1||(plan==='MONTHLY'&&amount>6000))throw new Error(plan==='MONTHLY'?'Monthly subscription amount must be between ₹1 and ₹6,000. Ask the administrator to check Subscription_Config.':'Lifetime subscription amount must be at least ₹1. Ask the administrator to check Subscription_Config.');
+        const upiParams={pa:result.upiId||'kapil98.ram@okaxis',pn:'KAPIL DEORAM',am:amount.toFixed(2),cu:'INR',tn:'Aanaristays '+plan+' subscription '+result.requestId};
+        if(message){message.textContent='Payment request created for ₹'+amount.toLocaleString('en-IN')+'. Choose a UPI app below. Pay manually, then return to Aanaristays. Admin verification deadline: '+new Date(result.deadline).toLocaleString()+'.';message.classList.remove('hidden');}
+        showUPIAppChooser(upiParams);
       }catch(error){
         if(message){message.textContent=error.message||'Payment request failed.';message.classList.remove('hidden');}
       }finally{
@@ -6587,7 +6623,7 @@ if (foodTotalInput) foodTotalInput.value = foodTotalCharge;
         </div>
       </div>
       <div class="rounded-xl bg-blue-50 border border-blue-100 p-3 text-[10px] text-blue-900 space-y-1">
-        <p><strong>UPI ID:</strong> kapil98.ram@okaxis</p>
+        <p><strong>Payee:</strong> KAPIL DEORAM · Axis Bank</p><p><strong>UPI ID:</strong> kapil98.ram@okaxis</p>
         <p>After payment, return to the portal. The administrator will verify the received amount within 24 hours. Full access starts only after approval.</p>
         <p>Without an active subscription, the portal permits only one booking and one quotation record.</p>
       </div>

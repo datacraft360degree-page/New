@@ -6393,18 +6393,26 @@ if (foodTotalInput) foodTotalInput.value = foodTotalCharge;
           cell.className = `py-1 rounded-xl text-[10px] font-bold cursor-pointer transition relative flex items-center justify-center overflow-hidden ${
             isToday ? 'ring-2 ring-blue-700 ring-offset-1 z-10' : ''
           } ${
+            state.selectedCalendarDate === dateStr ? 'ring-2 ring-indigo-600 ring-offset-2 z-20' : ''
+          } ${
             isHouseFull
               ? 'bg-gradient-to-br from-red-600 via-rose-500 to-white text-white border-2 border-red-300 shadow-[0_0_12px_rgba(239,68,68,0.95)]'
               : isBooked
                 ? 'bg-amber-100 text-amber-950 border border-amber-300'
                 : 'bg-white text-slate-700 border border-slate-100 hover:bg-slate-50'
           }`;
+          cell.dataset.calendarDate = dateStr;
           cell.innerHTML = `<span class="relative z-10">${day}</span>`;
           if (isHouseFull) cell.title = 'Housefull — all rooms are booked';
           else if (isBooked) cell.title = 'Booking date';
           cell.title = isBooked ? 'View bookings for this date' : 'View selected date';
           cell.onclick = (e) => {
             e.stopPropagation();
+            state.selectedCalendarDate = dateStr;
+            document.querySelectorAll('[data-calendar-date]').forEach(dateCell => {
+              dateCell.classList.remove('ring-2', 'ring-indigo-600', 'ring-offset-2', 'z-20');
+            });
+            cell.classList.add('ring-2', 'ring-indigo-600', 'ring-offset-2', 'z-20');
             showExcelCommentBox(e, dateStr, matchingBookings);
           };
 

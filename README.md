@@ -721,8 +721,10 @@
         <button onclick="showExportChoices()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
           <i class="fa-solid fa-file-excel text-[10px]"></i> Export
         </button>
-        <button id="btn-subscription" type="button" onclick="openSubscriptionModal(true)" title="Subscription" aria-label="Subscription" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">Subscription</button>
-      <button onclick="logoutUser()" title="Logout" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
+        <button onclick="openSubscriptionModal()" title="Subscription" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
+          <i class="fa-solid fa-crown text-[10px]"></i> Subscription
+        </button>
+        <button onclick="logoutUser()" title="Logout" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition">
           <i class="fa-solid fa-right-from-bracket text-[10px]"></i> Logout
         </button>
       </div>
@@ -2665,7 +2667,7 @@ function checkBirthdayTrigger() {
         document.getElementById('login-overlay').classList.add('hidden');
         document.getElementById('login-error').classList.add('hidden');
         document.getElementById('login-password').value = '';
-        startInactivityMonitoring();startNetworkModeMonitor();setTimeout(()=>{if(window.checkAanaristaysSubscription)window.checkAanaristaysSubscription();},120000);setTimeout(()=>{if(window.checkAanaristaysSubscription)window.checkAanaristaysSubscription();},5000);
+        startInactivityMonitoring();startNetworkModeMonitor();
         document.getElementById('login-alert-modal').classList.remove('hidden');
         checkBirthdayTrigger();initialiseOnlineAfterLogin();
       } catch (err) {
@@ -3335,6 +3337,11 @@ function checkBirthdayTrigger() {
         if(!getServerSessionId()){const session=await claimGoogleServerSession();if(session.status!=='success')throw new Error(session.message||'Portal session is not active.');}
         const result=await postToGoogleServerWithProgress({action:'saveData',state,sessionId:getServerSessionId()});hideTransferProgress();
         if(result.status==='row_limit'){if(result.rowLimits)applyServerRowLimits(result.rowLimits,true);throw new Error(result.message||'Google Sheet row limit reached');}
+        if(result.status==='subscription_required'){
+          if(!quiet){alert(result.message||'Please take a subscription to add more records.');openSubscriptionModal();}
+          updateSyncIndicator('error','Subscription required · local data not synced');
+          return false;
+        }
         if(result.status==='success'){
           // Apply collision resolutions returned by the authoritative cloud store.
           (result.bookingIdUpdates || []).forEach(update => { const item=(state.bookings||[]).find(b=>String(b.id)===String(update.id)); if(item)item.bookingCode=update.bookingCode; });
@@ -6499,70 +6506,98 @@ if (foodTotalInput) foodTotalInput.value = foodTotalCharge;
       const box = document.getElementById('excel-comment-box');
       if (box) box.classList.add('hidden');
     }
-  </script>
-<!-- Aanaristays manual UPI subscription -->
-<div id="subscription-modal" class="hidden" style="position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.72);padding:16px;overflow:auto;align-items:center;justify-content:center">
- <div style="background:#fff;max-width:520px;width:100%;margin:24px auto;border-radius:20px;padding:22px;box-shadow:0 20px 60px #0005;color:#0f172a">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="font-size:20px;font-weight:800">Aanaristays Subscription</h2><button type="button" onclick="closeSubscriptionModal()" aria-label="Close" style="font-size:24px">×</button></div>
-  <p id="subscription-status-text" style="font-size:13px;color:#475569;margin:8px 0 14px">Choose a plan to continue using the portal.</p>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
-   <button type="button" onclick="selectSubscriptionPlan('Monthly')" style="border:1px solid #cbd5e1;border-radius:12px;padding:14px;text-align:left"><b>Monthly</b><div id="subscription-monthly-price" style="font-size:22px;font-weight:800">₹499</div><small>Renew on the 5th of each month</small></button>
-   <button type="button" onclick="selectSubscriptionPlan('Lifetime')" style="border:1px solid #cbd5e1;border-radius:12px;padding:14px;text-align:left"><b>Lifetime</b><div id="subscription-lifetime-price" style="font-size:22px;font-weight:800">₹8,999</div><small>One-time payment</small></button>
-  </div>
-  <div id="subscription-payment-step" class="hidden" style="border-top:1px solid #e2e8f0;padding-top:14px">
-   <p style="font-size:13px;margin-bottom:8px">Selected plan: <b id="subscription-selected-plan"></b><span id="subscription-selected-amount" class="hidden"></span></p>
-   <p style="font-size:12px;color:#475569;margin-bottom:8px">Choose one payment app:</p>
-   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-    <button type="button" onclick="openSubscriptionPaymentApp('Google Pay')" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px">Google Pay</button>
-    <button type="button" onclick="openSubscriptionPaymentApp('WhatsApp Pay')" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px">WhatsApp Pay</button>
-    <button type="button" onclick="openSubscriptionPaymentApp('PhonePe')" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px">PhonePe</button>
-    <button type="button" onclick="openSubscriptionPaymentApp('BHIM')" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px">BHIM</button>
-    <button type="button" onclick="openSubscriptionPaymentApp('Amazon Pay')" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px">Amazon Pay</button>
-    <button type="button" onclick="openSubscriptionPaymentApp('Paytm')" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px">Paytm</button>
-   </div>
-   <label for="subscription-utr" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">UPI transaction reference / UTR number (mandatory)</label>
-   <input id="subscription-utr" type="text" maxlength="40" autocomplete="off" placeholder="Enter UTR / transaction reference" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin-bottom:10px">
-   <label for="subscription-payment-app" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">Payment app used</label>
-   <select id="subscription-payment-app" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin-bottom:12px"><option value="">Select the app you paid with</option><option>Google Pay</option><option>PhonePe</option><option>BHIM</option><option>Amazon Pay</option><option>Paytm</option></select>
-   <button type="button" id="subscription-submit-btn" onclick="submitSubscriptionPayment()" style="width:100%;padding:12px;background:#1d4ed8;color:white;font-weight:700;border-radius:10px">I have paid — Submit for verification</button>
-   <p style="font-size:11px;color:#64748b;margin-top:9px">Admin verification starts when you submit your UTR. If admin does not approve within 24 hours, access will be locked. Opening a payment app does not confirm payment.</p>
-  </div>
-  <p id="subscription-error" style="display:none;color:#b91c1c;font-size:12px;margin-top:10px"></p>
-  <button type="button" onclick="refreshSubscriptionStatus()" style="margin-top:12px;text-decoration:underline;font-size:12px">I have already submitted payment — refresh status</button>
- </div>
-</div>
-<script>
-(function(){
- const SUB_UPI='kapil98.ram@okaxis'; let subPlan='Monthly',subPrices={Monthly:499,Lifetime:8999},subUser='',subAllowed=true,subManualOpen=false;
- function subPortalKey(){try{return PORTAL_KEY;}catch(e){return 'NEW';}}
- function subApi(action,extra={}){return postToGoogleServer({action,...extra,portalKey:subPortalKey()});}
- window.openSubscriptionModal=async function(force){subManualOpen=true;const m=document.getElementById('subscription-modal');if(!m)return;m.classList.remove('hidden');m.style.display='flex';document.getElementById('subscription-error').style.display='none';subUser=(sessionStorage.getItem('portal_user_id')||'').trim();await refreshSubscriptionStatus();};
- window.closeSubscriptionModal=function(){if(!subAllowed)return;subManualOpen=false;const m=document.getElementById('subscription-modal');if(m){m.classList.add('hidden');m.style.display='none';}};
- window.selectSubscriptionPlan=function(plan){subPlan=plan;document.getElementById('subscription-selected-plan').textContent=plan;document.getElementById('subscription-selected-amount').textContent='₹'+subPrices[plan];document.getElementById('subscription-payment-step').classList.remove('hidden');};
- window.openSubscriptionPaymentApp=function(app){
-  const params='pa='+encodeURIComponent(SUB_UPI)+'&pn='+encodeURIComponent('Aanaristays');
-  const generic='upi://pay?'+params;
-  const schemes={
-    'Google Pay':'gpay://upi/pay?'+params,
-    'PhonePe':'phonepe://pay?'+params,
-    'BHIM':'bhim://upi/pay?'+params,
-    'Amazon Pay':'amazonpay://upi/pay?'+params,
-    'Paytm':'paytmmp://pay?'+params,
-    'WhatsApp Pay':generic
-  };
-  document.getElementById('subscription-payment-app').value=app;
-  const target=schemes[app];
-  if(!target){alert('Please select a payment app.');return;}
-  // Open only the app selected by the user; pass only the receiving UPI ID.
-  // Amount, currency and transaction note are intentionally omitted.
-  window.location.href=target;
-};
- window.submitSubscriptionPayment=async function(){const utr=document.getElementById('subscription-utr').value.trim(),app=document.getElementById('subscription-payment-app').value,err=document.getElementById('subscription-error'),btn=document.getElementById('subscription-submit-btn');err.style.display='none';if(!/^[A-Za-z0-9-]{8,40}$/.test(utr)){err.textContent='Enter a valid UTR/reference number (8–40 letters or digits).';err.style.display='block';return;}if(!['Google Pay','WhatsApp Pay','PhonePe','BHIM','Amazon Pay','Paytm'].includes(app)){err.textContent='Select the payment app you actually used.';err.style.display='block';return;}if(!subUser)subUser=sessionStorage.getItem('portal_user_id')||'';if(!subUser){err.textContent='Please log in again before submitting payment.';err.style.display='block';return;}btn.disabled=true;btn.textContent='Submitting...';try{const r=await subApi('submitSubscriptionPayment',{userId:subUser,plan:subPlan,paymentApp:app,utr});if(r.status!=='success')throw new Error(r.message||'Could not submit payment details.');document.getElementById('subscription-status-text').textContent='Payment details submitted. Admin verification is pending for up to 24 hours. Keep your UTR safe.';document.getElementById('subscription-payment-step').classList.add('hidden');document.getElementById('subscription-utr').value='';alert(r.message||'Submitted for verification.');}catch(e){err.textContent=e.message||'Submission failed.';err.style.display='block';}finally{btn.disabled=false;btn.textContent='I have paid — Submit for verification';}};
- window.refreshSubscriptionStatus=async function(){const err=document.getElementById('subscription-error');try{if(!subUser)subUser=sessionStorage.getItem('portal_user_id')||'';if(!subUser)return;const r=await subApi('getSubscriptionStatus',{userId:subUser});if(r.status==='success'||r.allowed!==undefined){subPrices.Monthly=Number(r.monthlyPrice)||499;subPrices.Lifetime=Number(r.lifetimePrice)||8999;document.getElementById('subscription-monthly-price').textContent='₹'+subPrices.Monthly;document.getElementById('subscription-lifetime-price').textContent='₹'+subPrices.Lifetime;document.getElementById('subscription-upi-id').textContent=r.upiId||SUB_UPI;document.getElementById('subscription-status-text').textContent=r.reason||'Choose a plan to continue.';subAllowed=!!r.allowed;if(r.allowed){if(!subManualOpen)window.closeSubscriptionModal();}else{const m=document.getElementById('subscription-modal');if(m){m.classList.remove('hidden');m.style.display='flex';}}} }catch(e){if(err){err.textContent=e.message||'Could not check subscription status.';err.style.display='block';}}};
- window.checkAanaristaysSubscription=async function(){try{if(!subUser)subUser=sessionStorage.getItem('portal_user_id')||'';const r=await subApi('getSubscriptionStatus',{userId:subUser});if(r.allowed){subAllowed=true;if(!subManualOpen)window.closeSubscriptionModal();return true;}subAllowed=false;window.openSubscriptionModal(true);return false;}catch(e){console.warn('Subscription check failed',e);return false;}};
- window.addEventListener('load',()=>{const admin=document.getElementById('btn-subscription');if(admin)admin.addEventListener('click',()=>window.openSubscriptionModal(true));if(sessionStorage.getItem('app_authenticated')==='true')setTimeout(()=>window.checkAanaristaysSubscription(),2500);setInterval(()=>{if(sessionStorage.getItem('app_authenticated')==='true')window.checkAanaristaysSubscription();},60000);});
-})();
+  
+    // ---------------- SUBSCRIPTION CLIENT FLOW ----------------
+    let portalSubscriptionInfo = null;
+    async function refreshSubscriptionStatus(){
+      const statusEl=document.getElementById('subscription-current-status');
+      const messageEl=document.getElementById('subscription-message');
+      if(statusEl)statusEl.textContent='Checking subscription status…';
+      try{
+        const result=await postToGoogleServer({action:'subscriptionStatus',sessionId:getServerSessionId()});
+        if(result.status==='error')throw new Error(result.message||'Unable to check subscription.');
+        portalSubscriptionInfo=result;
+        const monthly=Number(result.monthlyAmount||499), lifetime=Number(result.lifetimeAmount||8999);
+        document.getElementById('subscription-monthly-price').textContent='₹'+monthly.toLocaleString('en-IN');
+        document.getElementById('subscription-lifetime-price').textContent='₹'+lifetime.toLocaleString('en-IN');
+        if(statusEl){
+          statusEl.textContent=result.fullAccess
+            ? ('Subscription active: '+result.plan+(result.validUntil?' · valid until '+new Date(result.validUntil).toLocaleString():' · lifetime access'))
+            : (result.status||'Free access')+'. '+(result.message||'Only one booking and one quotation can be stored without an active subscription.');
+        }
+        if(messageEl){messageEl.classList.add('hidden');messageEl.textContent='';}
+        const disableMonthly=!!(result.fullAccess&&(result.plan==='LIFETIME'||result.plan==='MONTHLY'));
+        const disableLifetime=!!(result.fullAccess&&result.plan==='LIFETIME');
+        document.getElementById('subscription-monthly-pay').disabled=disableMonthly;
+        document.getElementById('subscription-lifetime-pay').disabled=disableLifetime;
+        document.getElementById('subscription-monthly-pay').classList.toggle('opacity-50',disableMonthly);
+        document.getElementById('subscription-lifetime-pay').classList.toggle('opacity-50',disableLifetime);
+      }catch(error){
+        if(statusEl)statusEl.textContent=error.message||'Could not retrieve subscription status.';
+      }
+    }
+    async function openSubscriptionModal(){
+      const modal=document.getElementById('subscription-modal');
+      if(modal)modal.classList.remove('hidden');
+      await refreshSubscriptionStatus();
+    }
+    function closeSubscriptionModal(){document.getElementById('subscription-modal')?.classList.add('hidden');}
+    async function startSubscriptionPayment(plan){
+      const button=document.getElementById(plan==='MONTHLY'?'subscription-monthly-pay':'subscription-lifetime-pay');
+      const message=document.getElementById('subscription-message');
+      if(!navigator.onLine){if(message){message.textContent='Internet connection is required to create a payment verification request.';message.classList.remove('hidden');}return;}
+      if(button){button.disabled=true;button.textContent='Preparing payment…';}
+      try{
+        const result=await postToGoogleServer({action:'requestSubscriptionPayment',plan:plan,sessionId:getServerSessionId()});
+        if(!result||result.status!=='success')throw new Error(result&&result.message?result.message:'Could not create payment request.');
+        const amount=Number(result.amount);
+        const note=encodeURIComponent('Aanaristays '+plan+' subscription '+result.requestId);
+        const upi='upi://pay?pa='+encodeURIComponent(result.upiId||'kapil98.ram@okaxis')+'&pn='+encodeURIComponent('Aanaristays')+'&am='+encodeURIComponent(amount.toFixed(2))+'&cu=INR&tn='+note;
+        if(message){message.textContent='Payment request created. Your payment app will open. After paying, return to Aanaristays and use Refresh Status. Admin verification deadline: '+new Date(result.deadline).toLocaleString()+'.';message.classList.remove('hidden');}
+        window.location.href=upi;
+      }catch(error){
+        if(message){message.textContent=error.message||'Payment request failed.';message.classList.remove('hidden');}
+      }finally{
+        if(button){button.disabled=false;button.textContent=plan==='MONTHLY'?'Pay Monthly':'Pay Lifetime';}
+      }
+    }
+
 </script>
+
+  <!-- SUBSCRIPTION MODAL -->
+  <div id="subscription-modal" class="hidden fixed inset-0 z-[180] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div><h3 class="text-base font-black text-slate-900">Aanaristays Subscription</h3><p class="text-[10px] text-slate-500 mt-1">Choose a plan to unlock full portal access.</p></div>
+        <button type="button" onclick="closeSubscriptionModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">×</button>
+      </div>
+      <div id="subscription-current-status" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-700">Checking subscription status…</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="border border-rose-200 rounded-2xl p-3 space-y-2">
+          <div class="font-black text-slate-900">Monthly</div>
+          <div id="subscription-monthly-price" class="text-2xl font-black text-rose-700">₹499</div>
+          <p class="text-[10px] text-slate-500">Renews every month on the 5th. Monthly payment is manual through UPI; recurring UPI AutoPay mandates are not supported by a standard personal UPI payment link.</p>
+          <button id="subscription-monthly-pay" type="button" onclick="startSubscriptionPayment('MONTHLY')" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-xs">Pay Monthly</button>
+        </div>
+        <div class="border border-amber-200 rounded-2xl p-3 space-y-2">
+          <div class="font-black text-slate-900">Lifetime</div>
+          <div id="subscription-lifetime-price" class="text-2xl font-black text-amber-700">₹8999</div>
+          <p class="text-[10px] text-slate-500">One-time payment. No further renewal required.</p>
+          <button id="subscription-lifetime-pay" type="button" onclick="startSubscriptionPayment('LIFETIME')" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-xs">Pay Lifetime</button>
+        </div>
+      </div>
+      <div class="rounded-xl bg-blue-50 border border-blue-100 p-3 text-[10px] text-blue-900 space-y-1">
+        <p><strong>UPI ID:</strong> kapil98.ram@okaxis</p>
+        <p>After payment, return to the portal. The administrator will verify the received amount within 24 hours. Full access starts only after approval.</p>
+        <p>Without an active subscription, the portal permits only one booking and one quotation record.</p>
+      </div>
+      <div id="subscription-message" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 text-[10px] text-amber-900"></div>
+      <div class="flex gap-2">
+        <button type="button" onclick="refreshSubscriptionStatus()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 rounded-xl text-[11px]">Refresh Status</button>
+        <button type="button" onclick="closeSubscriptionModal()" class="flex-1 bg-slate-900 hover:bg-black text-white font-semibold py-2 rounded-xl text-[11px]">Close</button>
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>

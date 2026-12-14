@@ -16,7 +16,7 @@ jobs:
       - name: Extract updated Aanaristays Android source archive
         shell: bash
         run: |
-          ZIP_FILE="Aanaristays-Android-Source-Subscription-Updated.zip"
+          ZIP_FILE="Aanaristays-Android-Source-Subscription-UPI-Redirect-Updated.zip"
           if [ ! -f "$ZIP_FILE" ]; then
             echo "Missing $ZIP_FILE in repository root."
             exit 1

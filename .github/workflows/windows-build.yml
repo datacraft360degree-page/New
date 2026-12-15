@@ -5,11 +5,7 @@ on:
   push:
     branches: [main, master]
     paths:
-      - 'www/**'
-      - 'electron/**'
-      - 'assets/**'
-      - 'package.json'
-      - '.github/workflows/windows-build.yml'
+      - '**'
 
 permissions:
   contents: read
@@ -26,26 +22,71 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verify project files
+      # Supports all three common GitHub upload layouts:
+      # 1) project files at repository root
+      # 2) project files inside a nested folder
+      # 3) the Windows source ZIP committed to the repository
+      - name: Locate and prepare Windows project
+        id: locate
         shell: pwsh
         run: |
-          if (!(Test-Path 'package.json')) {
-            Write-Error 'package.json was not found in the repository root. Upload the CONTENTS of the source ZIP, not the enclosing folder.'
-          }
-          if (!(Test-Path 'electron/main.js')) {
-            Write-Error 'electron/main.js was not found in the repository root.'
+          $ErrorActionPreference = 'Stop'
+
+          function Find-ProjectPackage {
+            $found = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Filter 'package.json' -File -Recurse -ErrorAction SilentlyContinue |
+              Where-Object {
+                $_.FullName -notmatch '[\\/]node_modules[\\/]' -and
+                (Test-Path (Join-Path $_.DirectoryName 'electron/main.js'))
+              } |
+              Select-Object -First 1
+            return $found
           }
 
-      - name: Install dependencies (without lockfile or cache requirement)
+          $package = Find-ProjectPackage
+
+          if (-not $package) {
+            $archives = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Filter '*.zip' -File -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -match 'Aanaristays.*Windows.*Source|Windows.*Source.*Aanaristays' }
+
+            foreach ($archive in $archives) {
+              $destination = Join-Path $env:RUNNER_TEMP ('aanaristays-source-' + [guid]::NewGuid().ToString())
+              New-Item -ItemType Directory -Path $destination -Force | Out-Null
+              Expand-Archive -LiteralPath $archive.FullName -DestinationPath $destination -Force
+              $package = Get-ChildItem -Path $destination -Filter 'package.json' -File -Recurse -ErrorAction SilentlyContinue |
+                Where-Object {
+                  $_.FullName -notmatch '[\\/]node_modules[\\/]' -and
+                  (Test-Path (Join-Path $_.DirectoryName 'electron/main.js'))
+                } |
+                Select-Object -First 1
+              if ($package) { break }
+            }
+          }
+
+          if (-not $package) {
+            Write-Host 'Repository files found:'
+            Get-ChildItem -Path $env:GITHUB_WORKSPACE -Force | Select-Object Name, Mode | Format-Table
+            throw 'Could not find the Aanaristays Windows project. Upload/extract the Windows source ZIP, or commit Aanaristays-Windows-Source*.zip to the repository.'
+          }
+
+          $projectDirectory = $package.Directory.FullName
+          if (-not (Test-Path (Join-Path $projectDirectory 'www/index.html'))) {
+            throw "www/index.html is missing from project folder: $projectDirectory"
+          }
+          "project_dir=$projectDirectory" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Using Windows project folder: $projectDirectory"
+
+      - name: Install dependencies
+        working-directory: ${{ steps.locate.outputs.project_dir }}
         run: npm install --no-package-lock --no-audit --no-fund
 
       - name: Build installer and portable executable
+        working-directory: ${{ steps.locate.outputs.project_dir }}
         run: npm run dist:win
 
       - name: Upload Windows executables
         uses: actions/upload-artifact@v4
         with:
           name: Aanaristays-Windows-Executables
-          path: release/*.exe
+          path: ${{ steps.locate.outputs.project_dir }}/release/*.exe
           if-no-files-found: error
           retention-days: 30

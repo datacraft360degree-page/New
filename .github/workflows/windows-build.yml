@@ -3,9 +3,13 @@ name: Aanaristays Windows Build
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
+    paths:
+      - 'www/**'
+      - 'electron/**'
+      - 'assets/**'
+      - 'package.json'
+      - '.github/workflows/windows-build.yml'
 
 permissions:
   contents: read
@@ -13,7 +17,6 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-latest
-
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -26,14 +29,14 @@ jobs:
       - name: Verify project files
         shell: pwsh
         run: |
-          if (-not (Test-Path "package.json")) {
-            Write-Error "package.json was not found in the repository root. Upload the CONTENTS of the Aanaristays Windows source folder to the repository root."
+          if (!(Test-Path 'package.json')) {
+            Write-Error 'package.json was not found in the repository root. Upload the CONTENTS of the source ZIP, not the enclosing folder.'
           }
-          if (-not (Test-Path "electron/main.js")) {
-            Write-Error "electron/main.js was not found. Check that the source folders are in the repository root."
+          if (!(Test-Path 'electron/main.js')) {
+            Write-Error 'electron/main.js was not found in the repository root.'
           }
 
-      - name: Install dependencies (no lockfile or cache required)
+      - name: Install dependencies (without lockfile or cache requirement)
         run: npm install --no-package-lock --no-audit --no-fund
 
       - name: Build installer and portable executable

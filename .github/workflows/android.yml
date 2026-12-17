@@ -1,4 +1,4 @@
-name: Aanaristays Android - New
+name: Aanaristays Android yml
 
 on:
   workflow_dispatch:
@@ -6,22 +6,17 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: android-build-new-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   build-android:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
-      - name: Extract NEW Android source archive
+      - name: Extract updated Aanaristays Android source archive
         shell: bash
         run: |
-          ZIP_FILE="Aanaristays-Android-Source-New.zip"
+          ZIP_FILE="Aanaristays-Android-Source-Updated.zip"
           if [ ! -f "$ZIP_FILE" ]; then
             echo "Missing $ZIP_FILE in repository root."
             exit 1
@@ -36,20 +31,22 @@ jobs:
           echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: app-source/package.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
 
       - name: Install dependencies and generate Android project
-        shell: bash
         run: |
           cd "$APP_DIR"
-          npm install --no-audit --no-fund --prefer-offline
+          npm install
           npm run build:plugins
-          npx --no-install cap add android
-
+          npx cap add android
           # Android 9 (API 28) is the minimum supported platform.
           if [ ! -f android/variables.gradle ]; then
             echo 'Capacitor Android variables.gradle was not generated.'
@@ -60,58 +57,22 @@ jobs:
             echo 'Could not enforce Android 9 minimum (API 28).'
             exit 1
           }
-          npx --no-install cap sync android
-
-      - name: Set up Java and cache Gradle dependencies
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: gradle
-          cache-dependency-path: |
-            app-source/android/**/*.gradle*
-            app-source/android/gradle/wrapper/gradle-wrapper.properties
+          npx cap sync android
 
       - name: Generate Android launcher icons
-        shell: bash
         run: |
           cd "$APP_DIR"
-          npx --no-install capacitor-assets generate --android
+          npx capacitor-assets generate --android
 
-      - name: Build debug APK (retry temporary repository rate limits)
-        shell: bash
+      - name: Build debug APK
         run: |
           cd "$APP_DIR/android"
           chmod +x gradlew
-
-          # Maven/Google Maven can temporarily return HTTP 429. Retry the
-          # complete Gradle task with increasing delays; cached artifacts
-          # are reused on each attempt.
-          delays=(20 45 90)
-          attempt=1
-          max_attempts=4
-          while [ "$attempt" -le "$max_attempts" ]; do
-            echo "Gradle build attempt $attempt of $max_attempts"
-            if ./gradlew assembleDebug --no-daemon --max-workers=2 --console=plain; then
-              echo 'APK build succeeded.'
-              exit 0
-            fi
-
-            if [ "$attempt" -eq "$max_attempts" ]; then
-              echo 'Gradle build failed after all retry attempts.'
-              exit 1
-            fi
-
-            delay="${delays[$((attempt - 1))]}"
-            echo "Build failed. Waiting $delay seconds before retrying..."
-            sleep "$delay"
-            attempt=$((attempt + 1))
-          done
+          ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Aanaristays-New-Android-APK
+          name: Aanaristays-Android-APK
           path: ${{ env.APP_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
           retention-days: 14

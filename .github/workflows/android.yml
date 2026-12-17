@@ -1,4 +1,4 @@
-name: Aanaristays Android yml
+name: Aanaristays Android - New
 
 on:
   workflow_dispatch:
@@ -13,10 +13,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract updated Aanaristays Android source archive
+      - name: Extract NEW Android source archive
         shell: bash
         run: |
-          ZIP_FILE="Aanaristays-Android-Source-Updated.zip"
+          ZIP_FILE="Aanaristays-Android-Source-New.zip"
           if [ ! -f "$ZIP_FILE" ]; then
             echo "Missing $ZIP_FILE in repository root."
             exit 1
@@ -73,6 +73,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Aanaristays-Android-APK
+          name: Aanaristays-New-Android-APK
           path: ${{ env.APP_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14

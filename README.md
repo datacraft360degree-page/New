@@ -1940,10 +1940,13 @@ function checkBirthdayTrigger() {
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbz6rME_OuYHucGBPCfCrV7EYjuE5YF0eqSeuqBjm42-HPXUYJzUSBu0mov9jCdM7zx5Ng/exec";
     // Each GitHub Pages path is a separate portal/security/data boundary.
     const PORTAL_KEY = (() => {
-      const path = String(location.pathname || '').replace(/\/+$/, '').toLowerCase();
-      if (path.endsWith('/homestay-booking-portal')) return 'HOMESTAY';
-      if (path.endsWith('/test')) return 'TEST';
-      if (path.endsWith('/new')) return 'NEW';
+      // GitHub Pages project sites may load as /Repo/, /Repo/index.html,
+      // or a nested path. Identify the portal from the first URL segment.
+      const segments = String(location.pathname || '').split('/').filter(Boolean).map(part => part.toLowerCase());
+      const portalSegment = segments[0] || '';
+      if (portalSegment === 'aanaristays') return 'HOMESTAY';
+      if (portalSegment === 'test') return 'TEST';
+      if (portalSegment === 'new') return 'NEW';
       throw new Error('Unknown portal path. Open this application from its approved GitHub Pages link.');
     })();
     const PORTAL_STORAGE_PREFIX = 'business-portal:' + PORTAL_KEY + ':';

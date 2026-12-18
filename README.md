@@ -1945,8 +1945,8 @@ function checkBirthdayTrigger() {
       const segments = String(location.pathname || '').split('/').filter(Boolean).map(part => part.toLowerCase());
       const portalSegment = segments[0] || '';
       if (portalSegment === 'aanaristays') return 'HOMESTAY';
-      if (portalSegment === 'test') return 'TEST';
       if (portalSegment === 'new') return 'NEW';
+      if (location.hostname === 'localhost' || location.protocol === 'file:') return 'NEW';
       throw new Error('Unknown portal path. Open this application from its approved GitHub Pages link.');
     })();
     const PORTAL_STORAGE_PREFIX = 'business-portal:' + PORTAL_KEY + ':';
@@ -1956,9 +1956,9 @@ function checkBirthdayTrigger() {
       const nativeGet = Storage.prototype.getItem;
       const nativeSet = Storage.prototype.setItem;
       const nativeRemove = Storage.prototype.removeItem;
-      Storage.prototype.getItem = function(key) { const scoped = nativeGet.call(this, PORTAL_STORAGE_PREFIX + key); if (scoped !== null) return scoped; if (PORTAL_KEY === 'NEW') { const legacy = nativeGet.call(this, key); if (legacy !== null) { nativeSet.call(this, PORTAL_STORAGE_PREFIX + key, legacy); return legacy; } } return null; };
+      Storage.prototype.getItem = function(key) { const scoped = nativeGet.call(this, PORTAL_STORAGE_PREFIX + key); if (scoped !== null) return scoped; return null; };
       Storage.prototype.setItem = function(key, value) { return nativeSet.call(this, PORTAL_STORAGE_PREFIX + key, value); };
-      Storage.prototype.removeItem = function(key) { nativeRemove.call(this, PORTAL_STORAGE_PREFIX + key); if (PORTAL_KEY === 'NEW') nativeRemove.call(this, key); };
+      Storage.prototype.removeItem = function(key) { nativeRemove.call(this, PORTAL_STORAGE_PREFIX + key); };
       Object.defineProperty(Storage.prototype, '__portalScoped', {value:true});
     }
 

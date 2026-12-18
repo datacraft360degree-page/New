@@ -1942,17 +1942,11 @@ function checkBirthdayTrigger() {
     const PORTAL_KEY = (() => {
       // GitHub Pages project sites may load as /Repo/, /Repo/index.html,
       // or a nested path. Identify the portal from the first URL segment.
-      const path = String(location.pathname || '');
-      const segments = path.split('/').filter(Boolean).map(part => part.toLowerCase());
+      const segments = String(location.pathname || '').split('/').filter(Boolean).map(part => part.toLowerCase());
       const portalSegment = segments[0] || '';
       if (portalSegment === 'aanaristays') return 'HOMESTAY';
       if (portalSegment === 'test') return 'TEST';
       if (portalSegment === 'new') return 'NEW';
-      // Native Capacitor builds open at a local WebView root (usually / or
-      // /index.html), not at a named GitHub Pages route. This Aanaristays Android
-      // package uses the same independent authentication/data scope as /Aanaristays/.
-      const isNativeLocal = (location.hostname === 'localhost' || location.protocol === 'capacitor:' || location.protocol === 'file:');
-      if (isNativeLocal && (path === '' || path === '/' || path.toLowerCase() === '/index.html')) return 'HOMESTAY';
       throw new Error('Unknown portal path. Open this application from its approved GitHub Pages link.');
     })();
     const PORTAL_STORAGE_PREFIX = 'business-portal:' + PORTAL_KEY + ':';
